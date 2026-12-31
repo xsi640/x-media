@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X-MEDIA · 界面设计研究</title>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="boards.css">
+</head>
+<body>
+    <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.6 4.6"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z"/></symbol>
+      <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 5.5h4v13H4zM10 5.5h4v13h-4z"/><path d="m16.2 6.2 3.3-.9 3 12.2-3.3.8z" transform="translate(-1.5 -1)"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.2v5l3.3 2"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2s-7.8-4.5-7.8-10.2A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.8 2.8c0 5.7-7.8 10.2-7.8 10.2Z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+      <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+      <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.1-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6Z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 6v12M19 6.7v10.6a.8.8 0 0 1-1.25.67L9.4 12.67a.8.8 0 0 1 0-1.34l8.35-5.3A.8.8 0 0 1 19 6.7Z"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 6v12M5 6.7v10.6a.8.8 0 0 0 1.25.67l8.35-5.3a.8.8 0 0 0 0-1.34l-8.35-5.3A.8.8 0 0 0 5 6.7Z"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.5 7h3.2c4.5 0 6 10 10.6 10h3.2M3.5 17h3.2c1.5 0 2.6-1.1 3.7-2.6M13.9 9.2C14.9 8 16 7 17.3 7h3.2M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5 20 6.5l-3 3M4 11.5V10a3.5 3.5 0 0 1 3.5-3.5H20M7 20.5l-3-3 3-3M20 12.5V14a3.5 3.5 0 0 1-3.5 3.5H4"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
+      <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6.5h12M4 11.5h12M4 16.5h7"/><path d="m16.5 14 4 2.5-4 2.5z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.5" y="3.5" width="7" height="11" rx="3.5"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.8 21h6.4"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.8 2-1.7 0-.9-.6-1.4-.6-2.3 0-1 .8-1.8 1.9-1.8h1.4a3.2 3.2 0 0 0 3.2-3.2c0-4.3-3.6-8-7.9-8Z"/><circle cx="7.8" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.6" r="1" fill="currentColor" stroke="none"/><circle cx="14.2" cy="7.6" r="1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-min" viewBox="0 0 24 24"><path d="M5.5 12h13"/></symbol>
+      <symbol id="i-max" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+      <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-drag" viewBox="0 0 24 24"><circle cx="9" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="17" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="1.2" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4.5H4.5V9M15 4.5h4.5V9M9 19.5H4.5V15M15 19.5h4.5V15"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v8.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 6.5h14M5 12h14M5 17.5h14"/><circle cx="9" cy="6.5" r="2" fill="var(--bg, #060916)"/><circle cx="15.5" cy="12" r="2" fill="var(--bg, #060916)"/><circle cx="8" cy="17.5" r="2" fill="var(--bg, #060916)"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+      <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.3"/><path d="M12 5.2a6.8 6.8 0 0 1 6.8 6.8"/></symbol>
+      <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="11.5" rx="2"/><circle cx="8" cy="13.7" r="2.2"/><path d="M13 12h4M13 15.5h4M7 8l9.5-4"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 4.2-1 10.6-10.6a1.5 1.5 0 0 0 0-2.1l-1.1-1.1a1.5 1.5 0 0 0-2.1 0L5 15.8z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.8h6V7M6.5 7l.8 12.2h9.4L17.5 7M10 10.5v5M14 10.5v5"/></symbol>
+    </defs>
+
+    <symbol id="cover-polaris" viewBox="0 0 600 600">
+      <defs>
+        <linearGradient id="pol-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070A23"/><stop offset=".52" stop-color="#101546"/><stop offset="1" stop-color="#1D0E3F"/></linearGradient>
+        <radialGradient id="pol-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8DEBFF" stop-opacity=".86"/><stop offset=".42" stop-color="#5C6CFF" stop-opacity=".36"/><stop offset="1" stop-color="#5C6CFF" stop-opacity="0"/></radialGradient>
+        <radialGradient id="pol-ball" cx=".32" cy=".26" r=".88"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".2" stop-color="#BDF6FF"/><stop offset=".48" stop-color="#7594FF"/><stop offset=".78" stop-color="#6240D8"/><stop offset="1" stop-color="#26145D"/></radialGradient>
+        <linearGradient id="pol-band" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#8CFFE4" stop-opacity="0"/><stop offset=".35" stop-color="#8CFFE4" stop-opacity=".82"/><stop offset=".65" stop-color="#F4A9FF" stop-opacity=".68"/><stop offset="1" stop-color="#F4A9FF" stop-opacity="0"/></linearGradient>
+        <linearGradient id="pol-ribbon1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#33F0D0" stop-opacity="0"/><stop offset=".35" stop-color="#44EBD8" stop-opacity=".78"/><stop offset=".68" stop-color="#8B79FF" stop-opacity=".7"/><stop offset="1" stop-color="#FF86B9" stop-opacity="0"/></linearGradient>
+        <filter id="pol-blur40" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="32"/></filter>
+        <filter id="pol-blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+        <clipPath id="pol-clip"><circle cx="300" cy="282" r="126"/></clipPath>
+      </defs>
+      <rect width="600" height="600" fill="url(#pol-bg)"/>
+      <path d="M-30 380 C110 270 220 430 350 318 C450 235 560 250 650 190" fill="none" stroke="url(#pol-ribbon1)" stroke-width="72" filter="url(#pol-blur40)" opacity=".85"/>
+      <circle cx="398" cy="145" r="205" fill="#3E6EFF" opacity=".28" filter="url(#pol-blur40)"/>
+      <circle cx="160" cy="430" r="190" fill="#B14DFF" opacity=".33" filter="url(#pol-blur40)"/>
+      <g fill="#E9F8FF">
+        <circle cx="74" cy="104" r="1.3" opacity=".7"/><circle cx="142" cy="62" r="1" opacity=".5"/><circle cx="207" cy="124" r="1.7" opacity=".8"/><circle cx="348" cy="81" r="1.1" opacity=".6"/><circle cx="492" cy="108" r="1.5" opacity=".8"/><circle cx="546" cy="186" r="1" opacity=".45"/><circle cx="112" cy="238" r="1.4" opacity=".7"/><circle cx="504" cy="318" r="1.8" opacity=".6"/><circle cx="68" cy="372" r="1.2" opacity=".5"/><circle cx="470" cy="404" r="1.1" opacity=".7"/><circle cx="172" cy="462" r="1.5" opacity=".4"/><circle cx="522" cy="460" r="1.4" opacity=".6"/><circle cx="402" cy="480" r="1" opacity=".5"/><circle cx="256" cy="482" r="1.2" opacity=".6"/>
+      </g>
+      <circle cx="300" cy="282" r="190" fill="url(#pol-halo)" opacity=".86"/>
+      <g transform="rotate(-24 300 282)">
+        <ellipse cx="300" cy="282" rx="206" ry="50" fill="none" stroke="#D6F5FF" stroke-opacity=".48" stroke-width="1.4"/>
+        <ellipse cx="300" cy="282" rx="229" ry="62" fill="none" stroke="#9A8CFF" stroke-opacity=".24" stroke-width="1"/>
+      </g>
+      <circle cx="300" cy="282" r="126" fill="url(#pol-ball)"/>
+      <g clip-path="url(#pol-clip)">
+        <path d="M150 218 C230 168 356 172 468 232 L480 252 C356 190 240 188 160 242 Z" fill="url(#pol-band)" opacity=".9" filter="url(#pol-blur10)"/>
+        <path d="M146 312 C238 270 356 270 462 314 L468 336 C352 292 236 292 150 336 Z" fill="url(#pol-band)" opacity=".68" filter="url(#pol-blur10)"/>
+        <path d="M154 372 C250 336 354 338 446 370 L450 390 C350 354 252 356 160 392 Z" fill="url(#pol-band)" opacity=".5" filter="url(#pol-blur10)"/>
+        <ellipse cx="250" cy="212" rx="74" ry="30" fill="#fff" opacity=".24" transform="rotate(-28 250 212)" filter="url(#pol-blur10)"/>
+      </g>
+      <circle cx="300" cy="282" r="126" fill="none" stroke="#E9FBFF" stroke-opacity=".23" stroke-width="1"/>
+      <circle cx="116" cy="214" r="3" fill="#FFF" opacity=".92"/><circle cx="118" cy="214" r="9" fill="#9EEAFF" opacity=".3"/>
+      <text x="42" y="530" fill="#E8F1FF" font-family="Sora, sans-serif" font-size="20" font-weight="600" letter-spacing="7">LUNE</text>
+      <text x="558" y="530" text-anchor="end" fill="#E8F1FF" fill-opacity=".62" font-family="Sora, sans-serif" font-size="12" letter-spacing="5">POLARIS</text>
+      <line x1="42" y1="550" x2="558" y2="550" stroke="#E8F1FF" stroke-opacity=".18"/>
+      <text x="42" y="572" fill="#E8F1FF" fill-opacity=".46" font-family="Share Tech Mono, monospace" font-size="10" letter-spacing="2">AX-001 / 2026</text>
+    </symbol>
+
+    <symbol id="cover-night" viewBox="0 0 600 600">
+      <defs>
+        <linearGradient id="ng-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070416"/><stop offset=".65" stop-color="#160727"/><stop offset="1" stop-color="#05030C"/></linearGradient>
+        <linearGradient id="ng-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF07A"/><stop offset=".42" stop-color="#FF6C8F"/><stop offset=".74" stop-color="#FF2E9A"/><stop offset="1" stop-color="#6B2BFF"/></linearGradient>
+        <radialGradient id="ng-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF2E9A" stop-opacity=".62"/><stop offset="1" stop-color="#FF2E9A" stop-opacity="0"/></radialGradient>
+        <linearGradient id="ng-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0414" stop-opacity="0"/><stop offset=".35" stop-color="#0B0414" stop-opacity=".85"/><stop offset="1" stop-color="#07030F"/></linearGradient>
+        <filter id="ng-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="34"/></filter>
+        <clipPath id="ng-sunclip"><circle cx="300" cy="242" r="116"/></clipPath>
+      </defs>
+      <rect width="600" height="600" fill="url(#ng-bg)"/>
+      <circle cx="300" cy="242" r="210" fill="url(#ng-glow)"/>
+      <g stroke="#16F2FF" stroke-width="1" opacity=".28"><path d="M300 388 30 580M300 388 140 580M300 388 230 580M300 388 300 580M300 388 370 580M300 388 460 580M300 388 570 580"/></g>
+      <g stroke="#FF2E9A" stroke-width="1" opacity=".35"><path d="M0 416h600M0 450h600M0 496h600M0 556h600"/></g>
+      <rect x="0" y="382" width="600" height="218" fill="url(#ng-fade)" opacity=".72"/>
+      <circle cx="300" cy="242" r="116" fill="url(#ng-sun)"/>
+      <g clip-path="url(#ng-sunclip)" fill="#090416"><rect x="170" y="274" width="260" height="5"/><rect x="170" y="296" width="260" height="8"/><rect x="170" y="322" width="260" height="11"/><rect x="170" y="348" width="260" height="15"/></g>
+      <path d="M0 386h600" stroke="#FF4FAE" stroke-width="2.5" opacity=".9"/>
+      <text x="40" y="58" fill="#16F2FF" font-family="Share Tech Mono, monospace" font-size="12" letter-spacing="4">KIRA / 2026</text>
+      <text x="40" y="508" fill="#FAF7FF" font-family="Chakra Petch, sans-serif" font-size="42" font-weight="700" letter-spacing="3">NIGHT</text>
+      <text x="40" y="548" fill="#FF4FAE" font-family="Chakra Petch, sans-serif" font-size="24" font-weight="600" letter-spacing="9">DISTRICT</text>
+      <rect x="470" y="482" width="92" height="32" fill="none" stroke="#16F2FF" stroke-width="1.5"/>
+      <text x="516" y="503" text-anchor="middle" fill="#16F2FF" font-family="Share Tech Mono, monospace" font-size="12">VOL.01</text>
+      <text x="42" y="576" fill="#FFF" fill-opacity=".38" font-family="Share Tech Mono, monospace" font-size="10" letter-spacing="2">SYNTHWAVE / AFTER DARK</text>
+    </symbol>
+
+    <symbol id="cover-amber" viewBox="0 0 600 600">
+      <defs>
+        <linearGradient id="am-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1E5D1"/><stop offset=".55" stop-color="#E5D0B2"/><stop offset="1" stop-color="#C7A682"/></linearGradient>
+        <radialGradient id="am-sun" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#A84543"/><stop offset=".55" stop-color="#70272B"/><stop offset="1" stop-color="#3B1215"/></radialGradient>
+        <radialGradient id="am-vignette" cx=".5" cy=".45" r=".65"><stop offset=".65" stop-color="#3B2417" stop-opacity="0"/><stop offset="1" stop-color="#3B2417" stop-opacity=".32"/></radialGradient>
+        <filter id="am-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+        <clipPath id="am-clip"><circle cx="300" cy="242" r="130"/></clipPath>
+      </defs>
+      <rect width="600" height="600" fill="url(#am-bg)"/>
+      <circle cx="332" cy="274" r="150" fill="#4A1A1A" opacity=".25" filter="url(#am-soft)"/>
+      <circle cx="300" cy="242" r="130" fill="url(#am-sun)"/>
+      <g clip-path="url(#am-clip)" opacity=".3" stroke="#F1D7B5" fill="none"><circle cx="300" cy="242" r="90"/><circle cx="300" cy="242" r="62"/><circle cx="300" cy="242" r="114"/></g>
+      <circle cx="300" cy="242" r="174" fill="none" stroke="#8E5B3B" stroke-opacity=".55" stroke-width="1"/>
+      <circle cx="300" cy="242" r="186" fill="none" stroke="#8E5B3B" stroke-opacity=".45" stroke-dasharray="1 13" stroke-width="3"/>
+      <rect width="600" height="600" fill="url(#am-vignette)"/>
+      <text x="40" y="63" fill="#3B2018" font-family="Manrope, sans-serif" font-size="11" font-weight="700" letter-spacing="5">MIRA VALE</text>
+      <text x="558" y="63" text-anchor="end" fill="#3B2018" fill-opacity=".55" font-family="Manrope, sans-serif" font-size="10" letter-spacing="3">AX-014</text>
+      <text x="300" y="430" text-anchor="middle" fill="#2B1813" font-family="Cormorant Garamond, serif" font-style="italic" font-size="102" font-weight="500">Nocturne</text>
+      <text x="300" y="468" text-anchor="middle" fill="#3B2018" font-family="Manrope, sans-serif" font-size="13" font-weight="700" letter-spacing="10">IN AMBER</text>
+      <line x1="54" y1="520" x2="546" y2="520" stroke="#3B2018" stroke-opacity=".38"/>
+      <text x="300" y="550" text-anchor="middle" fill="#3B2018" fill-opacity=".65" font-family="Manrope, sans-serif" font-size="10" letter-spacing="4">NINE PIECES FOR THE SLOW HOURS</text>
+    </symbol>
+
+    <symbol id="cover-rain" viewBox="0 0 600 600">
+      <defs>
+        <linearGradient id="rn-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071C2A"/><stop offset=".55" stop-color="#153D4F"/><stop offset="1" stop-color="#2D6273"/></linearGradient>
+        <linearGradient id="rn-win" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9DDCE8" stop-opacity=".8"/><stop offset=".5" stop-color="#4B8A9D" stop-opacity=".35"/><stop offset="1" stop-color="#1A4456" stop-opacity="0"/></linearGradient>
+        <filter id="rn-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
+      </defs>
+      <rect width="600" height="600" fill="url(#rn-bg)"/>
+      <circle cx="120" cy="150" r="120" fill="#FFC477" opacity=".32" filter="url(#rn-blur)"/>
+      <rect x="310" y="40" width="250" height="380" fill="url(#rn-win)" opacity=".62" filter="url(#rn-blur)"/>
+      <rect x="336" y="70" width="10" height="340" fill="#0B2432" opacity=".65"/>
+      <rect x="160" y="60" width="8" height="330" fill="#0B2432" opacity=".35"/>
+      <g stroke="#D5F3FA" stroke-width="1.4" stroke-linecap="round">
+        <line x1="60" y1="72" x2="50" y2="112" opacity=".22"/><line x1="104" y1="140" x2="92" y2="188" opacity=".3"/><line x1="190" y1="82" x2="178" y2="128" opacity=".26"/><line x1="230" y1="188" x2="218" y2="232" opacity=".34"/><line x1="286" y1="104" x2="276" y2="148" opacity=".2"/><line x1="366" y1="112" x2="354" y2="160" opacity=".42"/><line x1="430" y1="84" x2="418" y2="130" opacity=".3"/><line x1="470" y1="198" x2="458" y2="246" opacity=".36"/><line x1="520" y1="126" x2="508" y2="170" opacity=".28"/><line x1="78" y1="290" x2="66" y2="336" opacity=".22"/><line x1="250" y1="304" x2="238" y2="350" opacity=".3"/><line x1="404" y1="302" x2="392" y2="350" opacity=".34"/><line x1="544" y1="276" x2="532" y2="322" opacity=".24"/>
+      </g>
+      <circle cx="447" cy="264" r="4" fill="#D4F3F9" opacity=".55"/><circle cx="142" cy="252" r="3" fill="#D4F3F9" opacity=".4"/>
+      <path d="M0 470 C120 420 200 470 300 452 C420 430 500 480 600 462 V600 H0Z" fill="#071A25"/>
+      <text x="40" y="508" fill="#E9F6F8" font-family="Noto Serif SC, serif" font-size="50" font-weight="600">潮湿的房间</text>
+      <text x="43" y="552" fill="#BFDDE4" font-family="Noto Sans SC, sans-serif" font-size="16" letter-spacing="5">陈逾 / 2026</text>
+    </symbol>
+
+    <symbol id="cover-tidal" viewBox="0 0 600 600">
+      <defs>
+        <linearGradient id="td-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05263B"/><stop offset=".55" stop-color="#0C4A56"/><stop offset="1" stop-color="#03151F"/></linearGradient>
+        <linearGradient id="td-w1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#48D9D3" stop-opacity=".74"/><stop offset=".55" stop-color="#1F88A9" stop-opacity=".56"/><stop offset="1" stop-color="#092C42" stop-opacity=".1"/></linearGradient>
+        <linearGradient id="td-w2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#21B2C5" stop-opacity=".5"/><stop offset=".5" stop-color="#74F4E5" stop-opacity=".44"/><stop offset="1" stop-color="#0C3348" stop-opacity=".2"/></linearGradient>
+        <filter id="td-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+      </defs>
+      <rect width="600" height="600" fill="url(#td-bg)"/>
+      <circle cx="430" cy="150" r="120" fill="#A8FFF4" opacity=".32" filter="url(#td-blur)"/>
+      <circle cx="196" cy="190" r="64" fill="none" stroke="#D9FFFA" stroke-width="1.4" opacity=".65"/>
+      <circle cx="196" cy="190" r="82" fill="none" stroke="#D9FFFA" stroke-width="1" opacity=".22"/>
+      <path d="M-40 360 C120 230 280 230 390 340 C460 410 560 400 660 300 L660 640 H-40Z" fill="url(#td-w1)"/>
+      <path d="M-40 460 C140 360 310 360 440 450 C520 505 600 480 660 440 L660 640 H-40Z" fill="url(#td-w2)" opacity=".9"/>
+      <path d="M-40 360 C120 230 280 230 390 340 C460 410 560 400 660 300" fill="none" stroke="#D7FFF9" stroke-width="2" opacity=".6"/>
+      <path d="M-40 460 C140 360 310 360 440 450 C520 505 600 480 660 440" fill="none" stroke="#D7FFF9" stroke-width="1.4" opacity=".35"/>
+      <g fill="#DFFFF9"><circle cx="326" cy="256" r="2.5" opacity=".7"/><circle cx="512" cy="316" r="2" opacity=".5"/><circle cx="118" cy="332" r="2" opacity=".55"/><circle cx="432" cy="410" r="1.5" opacity=".6"/></g>
+      <text x="38" y="108" fill="#E9FFFC" font-family="Sora, sans-serif" font-size="50" font-weight="300" letter-spacing="8">SØL</text>
+      <text x="562" y="546" text-anchor="end" fill="#E9FFFC" fill-opacity=".78" font-family="Sora, sans-serif" font-size="12" letter-spacing="7">TIDAL / 2026</text>
+      <text x="42" y="546" fill="#E9FFFC" fill-opacity=".42" font-family="Share Tech Mono, monospace" font-size="10" letter-spacing="2">01 / GLASS OCEAN</text>
+    </symbol>
+
+    <symbol id="cover-orbit" viewBox="0 0 600 600">
+      <defs>
+        <linearGradient id="ob-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9BDD1"/><stop offset=".55" stop-color="#A99DB8"/><stop offset="1" stop-color="#877B99"/></linearGradient>
+        <radialGradient id="ob-orb" cx=".32" cy=".26" r=".85"><stop offset="0" stop-color="#FFE5B9"/><stop offset=".3" stop-color="#FFB16E"/><stop offset=".68" stop-color="#F16342"/><stop offset="1" stop-color="#8E261E"/></radialGradient>
+        <filter id="ob-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
+        <clipPath id="ob-clip"><circle cx="350" cy="246" r="146"/></clipPath>
+      </defs>
+      <rect width="600" height="600" fill="url(#ob-bg)"/>
+      <circle cx="388" cy="314" r="148" fill="#2B1C35" opacity=".32" filter="url(#ob-blur)"/>
+      <circle cx="350" cy="246" r="146" fill="url(#ob-orb)"/>
+      <g clip-path="url(#ob-clip)">
+        <ellipse cx="378" cy="142" rx="122" ry="40" fill="#FFE4C4" opacity=".45" filter="url(#ob-blur)"/>
+        <path d="M200 312 C284 344 418 346 510 304" fill="none" stroke="#FFD9A8" stroke-width="7" opacity=".34" filter="url(#ob-blur)"/>
+      </g>
+      <g transform="rotate(-18 310 280)"><ellipse cx="310" cy="280" rx="250" ry="82" fill="none" stroke="#2A1C33" stroke-width="1.6" opacity=".72"/></g>
+      <circle cx="122" cy="192" r="9" fill="#F4E9D9"/><circle cx="504" cy="384" r="4" fill="#2A1C33"/>
+      <circle cx="92" cy="318" r="2" fill="#F4E9D9" opacity=".8"/><circle cx="506" cy="122" r="3" fill="#2A1C33" opacity=".65"/>
+      <text x="42" y="492" fill="#24172B" font-family="Archivo, sans-serif" font-size="32" font-weight="800" letter-spacing="4">SOFT ORBIT</text>
+      <text x="44" y="532" fill="#24172B" font-family="Noto Sans SC, sans-serif" font-size="18" font-weight="600" letter-spacing="5">木星电台</text>
+      <text x="558" y="532" text-anchor="end" fill="#24172B" font-family="Share Tech Mono, monospace" font-size="11">04:12 / STEREO</text>
+    </symbol>
+
+    <symbol id="cover-static" viewBox="0 0 600 600">
+      <defs>
+        <linearGradient id="st-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9D9D2"/><stop offset=".55" stop-color="#C4C4BC"/><stop offset="1" stop-color="#A6A79F"/></linearGradient>
+        <radialGradient id="st-vig" cx=".5" cy=".42" r=".68"><stop offset=".5" stop-color="#1B1B19" stop-opacity="0"/><stop offset="1" stop-color="#1B1B19" stop-opacity=".24"/></radialGradient>
+      </defs>
+      <rect width="600" height="600" fill="url(#st-bg)"/>
+      <g transform="translate(300 248)" fill="#101110">
+        <ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".94"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".86" transform="rotate(30)"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".8" transform="rotate(60)"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".72" transform="rotate(90)"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".66" transform="rotate(120)"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".58" transform="rotate(150)"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".5" transform="rotate(180)"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".44" transform="rotate(210)"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".4" transform="rotate(240)"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".34" transform="rotate(270)"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".3" transform="rotate(300)"/><ellipse cx="0" cy="-74" rx="20" ry="72" opacity=".24" transform="rotate(330)"/>
+      </g>
+      <circle cx="300" cy="248" r="34" fill="#D4D4CD"/><circle cx="300" cy="248" r="11" fill="#101110"/>
+      <rect width="600" height="600" fill="url(#st-vig)"/>
+      <text x="40" y="526" fill="#0B0C0C" font-family="Archivo, sans-serif" font-size="38" font-weight="900" letter-spacing="1">STATIC BLOOM</text>
+      <text x="42" y="562" fill="#0B0C0C" font-family="Share Tech Mono, monospace" font-size="12" letter-spacing="4">NORTH 47 / 2026</text>
+    </symbol>
+
+    <symbol id="cover-signal" viewBox="0 0 600 600">
+      <defs>
+        <linearGradient id="sg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#060314"/><stop offset=".55" stop-color="#13062B"/><stop offset="1" stop-color="#05030C"/></linearGradient>
+        <radialGradient id="sg-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7D3BFF" stop-opacity=".58"/><stop offset=".55" stop-color="#FF2E9A" stop-opacity=".18"/><stop offset="1" stop-color="#FF2E9A" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sg-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16F2FF"/><stop offset=".48" stop-color="#7D5BFF"/><stop offset="1" stop-color="#FF2E9A"/></linearGradient>
+        <linearGradient id="sg-tri" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16F2FF"/><stop offset=".55" stop-color="#5B7BFF"/><stop offset="1" stop-color="#FF2E9A"/></linearGradient>
+      </defs>
+      <rect width="600" height="600" fill="url(#sg-bg)"/>
+      <circle cx="300" cy="262" r="230" fill="url(#sg-glow)"/>
+      <g fill="none">
+        <circle cx="300" cy="262" r="198" stroke="#16F2FF" stroke-opacity=".25" stroke-width="1.4"/>
+        <circle cx="300" cy="262" r="162" stroke="#FF2E9A" stroke-opacity=".4" stroke-width="1.4" stroke-dasharray="3 8"/>
+        <circle cx="300" cy="262" r="126" stroke="url(#sg-ring)" stroke-width="2.2"/>
+        <circle cx="300" cy="262" r="88" stroke="#16F2FF" stroke-opacity=".55" stroke-width="1.4"/>
+      </g>
+      <polygon points="300,170 388,320 212,320" fill="none" stroke="#16F2FF" stroke-width="2.6"/>
+      <polygon points="300,214 354,310 246,310" fill="url(#sg-tri)" opacity=".86"/>
+      <circle cx="300" cy="280" r="8" fill="#FFFFFF"/>
+      <g fill="#16F2FF"><rect x="214" y="408" width="4" height="22"/><rect x="224" y="400" width="4" height="38"/><rect x="234" y="410" width="4" height="18"/><rect x="244" y="390" width="4" height="58"/><rect x="254" y="402" width="4" height="34"/><rect x="264" y="380" width="4" height="78"/><rect x="274" y="396" width="4" height="46"/><rect x="284" y="386" width="4" height="66"/><rect x="294" y="368" width="4" height="102" fill="#FF4FAE"/><rect x="304" y="388" width="4" height="62"/><rect x="314" y="398" width="4" height="42"/><rect x="324" y="372" width="4" height="94"/><rect x="334" y="404" width="4" height="30"/><rect x="344" y="392" width="4" height="54"/><rect x="354" y="412" width="4" height="14"/><rect x="364" y="397" width="4" height="44"/><rect x="374" y="382" width="4" height="74"/><rect x="384" y="408" width="4" height="22"/></g>
+      <text x="40" y="58" fill="#16F2FF" font-family="Share Tech Mono, monospace" font-size="14" letter-spacing="3">FM 88.8</text>
+      <text x="560" y="58" text-anchor="end" fill="#FF4FAE" font-family="Share Tech Mono, monospace" font-size="13" letter-spacing="2">● ON AIR</text>
+      <text x="40" y="526" fill="#F7F3FF" font-family="Noto Sans SC, sans-serif" font-size="42" font-weight="700" letter-spacing="4">夜行频率</text>
+      <text x="42" y="566" fill="#16F2FF" fill-opacity=".75" font-family="Noto Sans SC, sans-serif" font-size="15" letter-spacing="4">霓虹脉冲 / SIGNAL 04</text>
+    </symbol>
+  </svg>
+
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.6"/><circle cx="9" cy="10" r="1.7"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4.5 3.5"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5.5" width="13" height="13" rx="2.6"/><path d="m16 10 5-2.6v9.2L16 14z"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/></symbol>
+  <symbol id="i-slideshow" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.6"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M5 7h10M5 12h7M5 17h4M17 8v9M14 14l3 3 3-3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 5.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="i-pip" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.6"/><rect x="11.5" y="11" width="7" height="5.5" rx="1.4"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 9h6v6H9zM9 9V7a2 2 0 1 0-2 2h2zm6 0h2a2 2 0 1 0-2-2v2zm0 6v2a2 2 0 1 0 2-2h-2zm-6 0H7a2 2 0 1 0 2 2v-2z"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m4 12.5 8 4.3 8-4.3M4 16.5l8 4.3 8-4.3"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 13.5a6 6 0 0 1 6.6-1.2M5.5 10.2A10 10 0 0 1 12 8c2 0 3.9.6 5.5 1.6M3.2 6.8A14 14 0 0 1 12 4c3.4 0 6.5 1.1 9 3M12 19h.01"/></symbol>
+</defs></svg>
+  <header class="gallery-bar">
+    <div class="gallery-brand"><span class="gallery-mark">X</span><div><strong>X–MEDIA</strong><span>Interface Studies · Aurora Glass · 2026</span></div></div>
+    <nav class="gallery-nav">
+      <a href="#library">文件夹浏览</a><a href="#photo">照片查看器</a><a href="#live">实况照片</a><a href="#video">视频播放</a><a href="#music">音乐筛选 · 同一网格</a><a href="#now">正在播放</a><a href="#empty">空状态</a><a href="#cmd">命令面板</a><a href="#immersive">沉浸浏览</a><a href="#max">单文件最大化</a>
+    </nav>
+    <span class="gallery-tip">与 X-MUSIC 同一视觉家族 · 1280 × 800</span>
+  </header>
+  <main class="gallery">
+    <section class="piece" id="library">
+      <div class="piece-head">
+        <div><span class="piece-no">01</span><h2>文件夹浏览 <i>Folder View</i></h2></div>
+        <p>文件夹即视图：图片、视频、实况、音乐全部混排在同一个 justified 网格里，音乐以 1:1 封面卡片出现；浏览界面不做音乐播放，没有底部 Dock。</p>
+      </div>
+      <div class="board" id="b-library">
+  <div class="aurora-scene " aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+  <header class="winbar">
+    <div class="wb-brand"><span class="x-mark">X</span><strong>X–MEDIA</strong><span class="wb-slash">/</span><span>2024 秋</span></div>
+    <div class="wb-history"><svg class="ic "><use href="#i-chev-left"/></svg><svg class="ic dim"><use href="#i-chev-right"/></svg></div>
+    <div class="wb-search"><svg class="ic "><use href="#i-search"/></svg><span>搜索当前文件夹</span><kbd>Ctrl K</kbd></div>
+    <div class="wb-right">
+      <span class="theme-chip"><i></i>极光玻璃</span>
+      <button class="icon-btn" aria-label="命令面板"><svg class="ic "><use href="#i-command"/></svg></button>
+      <button class="icon-btn" aria-label="设置"><svg class="ic "><use href="#i-settings"/></svg></button>
+      <span class="avatar">R</span>
+      <div class="win-controls"><svg class="ic "><use href="#i-min"/></svg><svg class="ic "><use href="#i-max"/></svg><svg class="ic "><use href="#i-close"/></svg></div>
+    </div>
+  </header>
+  <div class="stage full">
+    <aside class="side">
+    <div class="side-label"><span>文件夹</span><i>FOLDERS</i></div>
+    <div class="side-folder tree">
+      <a class="root active"><span class="tw">▾</span><svg class="ic "><use href="#i-folder"/></svg>旅行 / 2024 秋<span class="side-more">320</span></a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>相机导出</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>实况</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>音乐</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>视频</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>截图</a>
+    </div>
+    <div class="side-label"><span>最近打开</span><i>RECENT</i></div>
+    <div class="side-recent">
+      <a><i></i>2023 家庭旅行</a>
+      <a><i></i>毕业典礼</a>
+    </div>
+    <div class="library-card">
+      <div class="lc-top"><svg class="ic "><use href="#i-folder"/></svg><span>当前文件夹</span><i>已读取</i></div>
+      <strong>320 <small>个项目</small></strong>
+      <div class="storage"><span style="width:37%"></span></div>
+      <p>84.6 GB <span>/ 5 个子文件夹</span></p>
+    </div>
+  </aside>
+    <main class="main">
+      <div class="page-head">
+        <div class="page-title">
+          <h1>旅行 / 2024 秋</h1>
+          <p>Pictures <i>/</i> 旅行 <i>/</i> 2024 秋 <i>/</i> 320 个项目 <i>/</i> 84.6 GB <i>/</i> <b>只读</b></p>
+        </div>
+        <div class="page-tools">
+          <div class="filter-pills"><button class="on">全部<i>320</i></button><button class="">照片<i>240</i></button><button class="">视频<i>36</i></button><button class="">实况<i>24</i></button><button class="">音乐<i>20</i></button></div>
+          <span class="tool-chip"><svg class="ic "><use href="#i-sort"/></svg>名称 A–Z<svg class="ic chev"><use href="#i-chev-down"/></svg></span>
+          <button class="icon-btn" style="width:30px;height:30px;border-radius:9px" aria-label="沉浸浏览"><svg class="ic "><use href="#i-expand"/></svg></button>
+          <button class="icon-btn" style="width:30px;height:30px;border-radius:9px" aria-label="更多"><svg class="ic "><use href="#i-more"/></svg></button>
+        </div>
+      </div>
+      <div class="grid-panel glass">
+        <div class="folder-row">
+          <span class="folder-chip"><svg class="ic "><use href="#i-folder"/></svg>相机导出<svg class="ic "><use href="#i-chev-right"/></svg></span><span class="folder-chip"><svg class="ic "><use href="#i-folder"/></svg>实况<svg class="ic "><use href="#i-chev-right"/></svg></span><span class="folder-chip"><svg class="ic "><use href="#i-folder"/></svg>音乐<svg class="ic "><use href="#i-chev-right"/></svg></span><span class="folder-chip"><svg class="ic "><use href="#i-folder"/></svg>视频<svg class="ic "><use href="#i-chev-right"/></svg></span><span class="folder-chip"><svg class="ic "><use href="#i-folder"/></svg>截图<svg class="ic "><use href="#i-chev-right"/></svg></span>
+          <span class="folder-hint">5 个子文件夹</span>
+        </div>
+        <div class="just-row" style="height:144px">
+          <figure class="tile " style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1015.jpg" alt=""></figure>
+          <figure class="tile hover" style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1018.jpg" alt=""><div class="tile-info"><strong>IMG_4821.HEIC</strong><span>4032 × 3024 · 4.2 MB</span></div></figure>
+          <figure class="tile " style="flex:1.6 1 0;margin:0"><img src="assets/photos/p1016.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1 1 0;margin:0"><img src="assets/photos/p429.jpg" alt=""></figure>
+          <figure class="tile " style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1062.jpg" alt=""><span class="tbadge live"><svg class="ic "><use href="#i-live"/></svg>实况</span></figure>
+        </div>
+        <div class="just-row" style="height:134px">
+          <figure class="tile " style="flex:1.778 1 0;margin:0"><img src="assets/photos/p1050.jpg" alt=""><span class="tbadge "><svg class="ic "><use href="#i-play"/></svg>00:42</span></figure>
+          <figure class="tile " style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1044.jpg" alt=""></figure>
+          <figure class="tile " style="flex:0.75 1 0;margin:0"><img src="assets/photos/p1074.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1043.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1035.jpg" alt=""></figure>
+        </div>
+        <div class="just-row" style="height:142px">
+          <figure class="tile " style="flex:1.5 1 0;margin:0"><img src="assets/photos/p439.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1.333 1 0;margin:0"><img src="assets/photos/p431.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1.333 1 0;margin:0"><img src="assets/photos/p435.jpg" alt=""></figure>
+          <figure class="tile " style="flex:0.8 1 0;margin:0"><img src="assets/photos/p452.jpg" alt=""></figure>
+          <figure class="tile cover-tile " style="flex:0.9 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg>
+  <div class="cover-tile-info"><strong>极光之后</strong><span>LUNE</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure>
+        </div>
+        <div class="just-row" style="height:136px">
+          <figure class="tile " style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1084.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1 1 0;margin:0"><img src="assets/photos/p453.jpg" alt=""></figure>
+          <figure class="tile cover-tile " style="flex:0.85 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-night"/></svg>
+  <div class="cover-tile-info"><strong>夜航西飞</strong><span>陈婧霏</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure>
+          <figure class="tile " style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1019.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1.4 1 0;margin:0"><img src="assets/photos/p1039.jpg" alt=""></figure>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+    </section>
+<section class="piece" id="photo">
+      <div class="piece-head">
+        <div><span class="piece-no">02</span><h2>照片查看器 <i>Photo Viewer</i></h2></div>
+        <p>查看器沿用同一套极光语言：当前照片作为环境光被重度模糊，浮动工具条、EXIF 信息面板与胶片带都使用玻璃材质；工具条 ⛶ / F11 可进入单文件最大化（见 10）。</p>
+      </div>
+      <div class="board" id="b-photo">
+  <div class="blur-bg" style="background-image:url('assets/photos/p1015.jpg')"></div>
+  <div class="aurora-scene dim" aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+  <header class="winbar">
+    <div class="wb-brand"><span class="x-mark">X</span><strong>X–MEDIA</strong><span class="wb-slash">/</span><span>照片</span></div>
+    <div class="wb-history"><svg class="ic "><use href="#i-chev-left"/></svg><svg class="ic dim"><use href="#i-chev-right"/></svg></div>
+    <div class="wb-search"><svg class="ic "><use href="#i-search"/></svg><span>搜索当前文件夹</span><kbd>Ctrl K</kbd></div>
+    <div class="wb-right">
+      <span class="theme-chip"><i></i>极光玻璃</span>
+      <button class="icon-btn" aria-label="命令面板"><svg class="ic "><use href="#i-command"/></svg></button>
+      <button class="icon-btn" aria-label="设置"><svg class="ic "><use href="#i-settings"/></svg></button>
+      <span class="avatar">R</span>
+      <div class="win-controls"><svg class="ic "><use href="#i-min"/></svg><svg class="ic "><use href="#i-max"/></svg><svg class="ic "><use href="#i-close"/></svg></div>
+    </div>
+  </header>
+  <div class="view-bar">
+    <div class="vb-left">
+      <button class="glass-back" aria-label="返回"><svg class="ic "><use href="#i-chev-left"/></svg></button>
+      <div class="vb-title"><strong>IMG_4821.HEIC</strong><span>4032 × 3024 · HEIC · 4.2 MB</span></div>
+      <span class="vb-index">12 / 1,284</span>
+    </div>
+    <div class="vb-right">
+      <button class="icon-btn on" aria-label="信息"><svg class="ic "><use href="#i-info"/></svg></button>
+      <button class="icon-btn" aria-label="旋转"><svg class="ic "><use href="#i-rotate"/></svg></button>
+      <button class="icon-btn" aria-label="幻灯片"><svg class="ic "><use href="#i-slideshow"/></svg></button>
+      <button class="icon-btn" aria-label="全屏"><svg class="ic "><use href="#i-expand"/></svg></button>
+      <button class="icon-btn" aria-label="更多"><svg class="ic "><use href="#i-more"/></svg></button>
+    </div>
+  </div>
+  <div class="photo-wrap">
+    <span class="nav-arrow left"><svg class="ic "><use href="#i-chev-left"/></svg></span>
+    <div class="photo-halo" style="background-image:url('assets/photos/p1015.jpg')"></div>
+    <div class="view-photo land"><img src="assets/photos/p1015.jpg" alt=""></div>
+    <span class="nav-arrow right"><svg class="ic "><use href="#i-chev-right"/></svg></span>
+    <span class="zoom-hud">缩放 <b>100%</b> · 适应窗口</span>
+  </div>
+  <aside class="info-panel">
+    <div class="ip-head"><strong>信息</strong><span class="ip-chip">EXIF</span><button class="icon-btn" aria-label="关闭"><svg class="ic "><use href="#i-close"/></svg></button></div>
+    <div class="ip-hero"><strong>iPhone 15 Pro</strong><span>主摄 · 26 mm 等效 · 4032 × 3024</span></div>
+    <div class="ip-stats">
+      <div><span>快门</span><strong>1/120 s</strong></div>
+      <div><span>光圈</span><strong>f/1.8</strong></div>
+      <div><span>ISO</span><strong>100</strong></div>
+    </div>
+    <div class="ip-sec">
+      <h4>拍摄</h4>
+      <div class="ip-row"><span class="k">拍摄时间</span><span class="v">2024年10月3日 17:42</span></div>
+      <div class="ip-row"><span class="k">镜头</span><span class="v">24 mm · f/1.78 · 1/120 s</span></div>
+      <div class="ip-row"><span class="k">位置</span><span class="v mono">30.2741° N, 120.1551° E</span><button class="icon-btn" style="width:22px;height:22px;border-radius:6px"><svg class="ic "><use href="#i-copy"/></svg></button></div>
+    </div>
+    <div class="ip-sec">
+      <h4>文件</h4>
+      <div class="ip-row"><span class="k">文件名</span><span class="v">IMG_4821.HEIC</span></div>
+      <div class="ip-row"><span class="k">大小</span><span class="v mono">4.2 MB</span></div>
+      <div class="ip-row"><span class="k">位置</span><span class="v">D:\Pictures\旅行\2024 秋</span></div>
+      <div class="ip-row"><span class="k">修改时间</span><span class="v">2024年10月3日 17:42</span></div>
+    </div>
+    <div class="ip-foot">
+      <button class="ip-btn"><svg class="ic "><use href="#i-folder"/></svg>在资源管理器中显示</button>
+      <button class="ip-btn ghost"><svg class="ic "><use href="#i-copy"/></svg></button>
+    </div>
+  </aside>
+  <div class="film"><span class="fthumb w "><img src="assets/photos/p1019.jpg" alt=""></span><span class="fthumb p "><img src="assets/photos/p1018.jpg" alt=""></span><span class="fthumb s "><img src="assets/photos/p429.jpg" alt=""></span><span class="fthumb w cur"><img src="assets/photos/p1015.jpg" alt=""></span><span class="fthumb w "><img src="assets/photos/p1050.jpg" alt=""><span class="mini-badge"><svg class="ic "><use href="#i-play"/></svg></span></span><span class="fthumb w "><img src="assets/photos/p1035.jpg" alt=""></span><span class="fthumb p "><img src="assets/photos/p1039.jpg" alt=""></span><span class="fthumb p "><img src="assets/photos/p1044.jpg" alt=""></span><span class="fthumb s "><img src="assets/photos/p431.jpg" alt=""></span><span class="fthumb s "><img src="assets/photos/p435.jpg" alt=""></span><span class="fthumb s "><svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg></span><span class="fthumb w "><img src="assets/photos/p1043.jpg" alt=""></span></div>
+</div>
+    </section>
+<section class="piece" id="live">
+      <div class="piece-head">
+        <div><span class="piece-no">03</span><h2>实况照片 <i>Live Photo</i></h2></div>
+        <p>当前文件夹内同名主图与 MOV 自动配对：点击或按空格带声音播放，环形进度、声波与 LIVE 徽标同时反馈状态；最大化后保留实况播放与缩放，只隐藏外壳面板。</p>
+      </div>
+      <div class="board" id="b-live">
+  <div class="blur-bg" style="background-image:url('assets/photos/p1062.jpg')"></div>
+  <div class="aurora-scene rose" aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+  <header class="winbar">
+    <div class="wb-brand"><span class="x-mark">X</span><strong>X–MEDIA</strong><span class="wb-slash">/</span><span>实况照片</span></div>
+    <div class="wb-history"><svg class="ic "><use href="#i-chev-left"/></svg><svg class="ic dim"><use href="#i-chev-right"/></svg></div>
+    <div class="wb-search"><svg class="ic "><use href="#i-search"/></svg><span>搜索当前文件夹</span><kbd>Ctrl K</kbd></div>
+    <div class="wb-right">
+      <span class="theme-chip"><i></i>极光玻璃</span>
+      <button class="icon-btn" aria-label="命令面板"><svg class="ic "><use href="#i-command"/></svg></button>
+      <button class="icon-btn" aria-label="设置"><svg class="ic "><use href="#i-settings"/></svg></button>
+      <span class="avatar">R</span>
+      <div class="win-controls"><svg class="ic "><use href="#i-min"/></svg><svg class="ic "><use href="#i-max"/></svg><svg class="ic "><use href="#i-close"/></svg></div>
+    </div>
+  </header>
+  <div class="view-bar">
+    <div class="vb-left">
+      <button class="glass-back" aria-label="返回"><svg class="ic "><use href="#i-chev-left"/></svg></button>
+      <div class="vb-title"><strong>IMG_5032.HEIC</strong><span>3024 × 4032 · HEIC · 3.8 MB</span></div>
+      <span class="vb-index">24 / 64</span>
+    </div>
+    <div class="vb-right">
+      <button class="icon-btn" aria-label="信息"><svg class="ic "><use href="#i-info"/></svg></button>
+      <button class="icon-btn on" aria-label="实况播放"><svg class="ic "><use href="#i-live"/></svg></button>
+      <button class="icon-btn" aria-label="幻灯片"><svg class="ic "><use href="#i-slideshow"/></svg></button>
+      <button class="icon-btn" aria-label="全屏"><svg class="ic "><use href="#i-expand"/></svg></button>
+      <button class="icon-btn" aria-label="更多"><svg class="ic "><use href="#i-more"/></svg></button>
+    </div>
+  </div>
+  <div class="photo-wrap">
+    <span class="nav-arrow left"><svg class="ic "><use href="#i-chev-left"/></svg></span>
+    <div class="photo-halo" style="background-image:url('assets/photos/p1062.jpg')"></div>
+    <div class="view-photo port">
+      <img src="assets/photos/p1062.jpg" alt="">
+      <span class="live-pill"><i></i><svg class="ic "><use href="#i-live"/></svg>LIVE 实况</span>
+      <div class="live-playback">
+        <span class="live-ring"><svg class="ic "><use href="#i-play"/></svg></span>
+        <div class="live-copy"><strong>实况播放中</strong><span>0:02 / 0:03 · 有声音</span></div>
+        <div class="live-wave"><i style="height:6px"></i><i style="height:12px"></i><i style="height:20px"></i><i style="height:10px"></i><i style="height:24px"></i><i style="height:16px"></i><i style="height:8px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:14px"></i><i style="height:9px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:16px"></i><i style="height:7px"></i></div>
+        <span class="live-kbd"><kbd class="glass-kbd">Space</kbd> 停止</span>
+      </div>
+    </div>
+    <span class="nav-arrow right"><svg class="ic "><use href="#i-chev-right"/></svg></span>
+  </div>
+  <aside class="info-panel live-panel">
+    <div class="ip-head"><strong>实况</strong><span class="ip-chip">LIVE</span><button class="icon-btn" aria-label="关闭"><svg class="ic "><use href="#i-close"/></svg></button></div>
+    <div class="ip-hero"><strong>实况照片</strong><span>主图与 3 秒视频已自动配对，点击或按空格回放。</span></div>
+    <div class="ip-sec" style="border-top:0;padding-top:11px">
+      <h4>配对片段</h4>
+      <div class="pair-card">
+        <span class="pair-thumb"><img src="assets/photos/p1062.jpg" alt=""></span>
+        <div class="pair-copy"><strong>IMG_5032.MOV</strong><span>00:03 · 18.4 MB · HEVC</span><span>兼容代理 6.2 MB · 已缓存</span></div>
+        <span class="pair-play"><svg class="ic "><use href="#i-play"/></svg></span>
+      </div>
+    </div>
+    <div class="ip-sec">
+      <h4>主图</h4>
+      <div class="ip-row"><span class="k">文件名</span><span class="v">IMG_5032.HEIC</span></div>
+      <div class="ip-row"><span class="k">分辨率</span><span class="v mono">3024 × 4032 · 3.8 MB</span></div>
+      <div class="ip-row"><span class="k">设备</span><span class="v">iPhone 15 Pro</span></div>
+      <div class="ip-row"><span class="k">拍摄时间</span><span class="v">2024年10月3日 17:45</span></div>
+    </div>
+    <div class="ip-sec">
+      <h4>播放</h4>
+      <div class="live-note"><svg class="ic "><use href="#i-volume"/></svg>带声音播放<span class="toggle" style="margin-left:auto"></span></div>
+    </div>
+    <div class="ip-foot">
+      <button class="ip-btn"><svg class="ic "><use href="#i-folder"/></svg>显示实况片段</button>
+      <button class="ip-btn ghost"><svg class="ic "><use href="#i-copy"/></svg></button>
+    </div>
+  </aside>
+  <div class="film"><span class="fthumb p "><img src="assets/photos/p1018.jpg" alt=""></span><span class="fthumb w "><img src="assets/photos/p1015.jpg" alt=""></span><span class="fthumb s "><img src="assets/photos/p429.jpg" alt=""></span><span class="fthumb p cur"><img src="assets/photos/p1062.jpg" alt=""></span><span class="fthumb w "><img src="assets/photos/p1050.jpg" alt=""><span class="mini-badge"><svg class="ic "><use href="#i-play"/></svg></span></span><span class="fthumb p "><img src="assets/photos/p1044.jpg" alt=""></span><span class="fthumb w "><img src="assets/photos/p1043.jpg" alt=""></span><span class="fthumb p "><img src="assets/photos/p1039.jpg" alt=""></span><span class="fthumb s "><img src="assets/photos/p431.jpg" alt=""></span><span class="fthumb s "><svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg></span></div>
+</div>
+    </section>
+<section class="piece" id="video">
+      <div class="piece-head">
+        <div><span class="piece-no">04</span><h2>视频播放 <i>Video Player</i></h2></div>
+        <p>HEVC / 4K 视频自动生成兼容代理，控制条复刻音乐播放器的玻璃质感：进度、音量、倍速、画中画与最大化；最大化时画面 contain 不裁切，控件静止 2.5 秒自动隐藏。</p>
+      </div>
+      <div class="board" id="b-video">
+  <div class="blur-bg" style="background-image:url('assets/photos/p1050.jpg')"></div>
+  <div class="aurora-scene dim" aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+  <header class="winbar">
+    <div class="wb-brand"><span class="x-mark">X</span><strong>X–MEDIA</strong><span class="wb-slash">/</span><span>视频</span></div>
+    <div class="wb-history"><svg class="ic "><use href="#i-chev-left"/></svg><svg class="ic dim"><use href="#i-chev-right"/></svg></div>
+    <div class="wb-search"><svg class="ic "><use href="#i-search"/></svg><span>搜索当前文件夹</span><kbd>Ctrl K</kbd></div>
+    <div class="wb-right">
+      <span class="theme-chip"><i></i>极光玻璃</span>
+      <button class="icon-btn" aria-label="命令面板"><svg class="ic "><use href="#i-command"/></svg></button>
+      <button class="icon-btn" aria-label="设置"><svg class="ic "><use href="#i-settings"/></svg></button>
+      <span class="avatar">R</span>
+      <div class="win-controls"><svg class="ic "><use href="#i-min"/></svg><svg class="ic "><use href="#i-max"/></svg><svg class="ic "><use href="#i-close"/></svg></div>
+    </div>
+  </header>
+  <div class="view-bar">
+    <div class="vb-left">
+      <button class="glass-back" aria-label="返回"><svg class="ic "><use href="#i-chev-left"/></svg></button>
+      <div class="vb-title"><strong>clip_0248.MOV</strong><span>3840 × 2160 · 60 fps · HEVC</span></div>
+      <span class="vb-index">8 / 180</span>
+    </div>
+    <div class="vb-right">
+      <span class="vb-index" style="color:#9dffe9;border-color:rgba(123,255,223,.28);background:rgba(92,255,220,.07)"><svg class="ic "><use href="#i-check"/></svg> 兼容代理已就绪</span>
+      <button class="icon-btn" aria-label="信息"><svg class="ic "><use href="#i-info"/></svg></button>
+      <button class="icon-btn" aria-label="幻灯片"><svg class="ic "><use href="#i-slideshow"/></svg></button>
+      <button class="icon-btn" aria-label="全屏"><svg class="ic "><use href="#i-expand"/></svg></button>
+      <button class="icon-btn" aria-label="更多"><svg class="ic "><use href="#i-more"/></svg></button>
+    </div>
+  </div>
+  <div class="video-wrap">
+    <div class="video-frame">
+      <img src="assets/photos/p1050.jpg" alt="">
+      <div class="video-topchips">
+        <span class="vchip mint"><svg class="ic "><use href="#i-check"/></svg>HEVC 源 → H.264 兼容播放</span>
+        <span class="vchip"><span class="dot"></span>录制 4K · 60 fps</span>
+      </div>
+      <div class="v-controls">
+        <div class="vc-progress">
+          <span>01:12</span>
+          <div class="vtrack"><span class="buf"></span><span class="fill"></span><span class="knob"></span><span class="tip">01:24</span></div>
+          <span>03:45</span>
+        </div>
+        <div class="vc-row">
+          <button class="vc-play" aria-label="暂停"><svg class="ic "><use href="#i-pause"/></svg></button>
+          <button class="vc-skip" aria-label="后退 5 秒"><svg class="ic "><use href="#i-prev"/></svg>5</button>
+          <button class="vc-skip" aria-label="前进 5 秒"><svg class="ic "><use href="#i-next"/></svg>5</button>
+          <span class="vc-spacer"></span>
+          <span class="vc-vol"><svg class="ic "><use href="#i-volume"/></svg><span class="bar"><i></i></span></span>
+          <span class="vc-pill">1.0× <svg class="ic "><use href="#i-chev-down"/></svg></span>
+          <button class="vc-icon" aria-label="画中画"><svg class="ic "><use href="#i-pip"/></svg></button>
+          <button class="vc-icon" aria-label="全屏"><svg class="ic "><use href="#i-expand"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="film"><span class="fthumb w "><img src="assets/photos/p1015.jpg" alt=""></span><span class="fthumb p "><img src="assets/photos/p1018.jpg" alt=""></span><span class="fthumb w "><img src="assets/photos/p1016.jpg" alt=""></span><span class="fthumb p "><img src="assets/photos/p1039.jpg" alt=""></span><span class="fthumb w cur"><img src="assets/photos/p1050.jpg" alt=""><span class="mini-badge"><svg class="ic "><use href="#i-play"/></svg></span></span><span class="fthumb p "><img src="assets/photos/p1044.jpg" alt=""></span><span class="fthumb w "><img src="assets/photos/p1035.jpg" alt=""></span><span class="fthumb s "><img src="assets/photos/p429.jpg" alt=""></span><span class="fthumb p "><img src="assets/photos/p1062.jpg" alt=""><span class="mini-badge"><svg class="ic "><use href="#i-live"/></svg></span></span><span class="fthumb w "><img src="assets/photos/p1043.jpg" alt=""></span><span class="fthumb s "><svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg></span></div>
+</div>
+    </section>
+<section class="piece" id="music">
+      <div class="piece-head">
+        <div><span class="piece-no">05</span><h2>音乐筛选 · 同一网格 <i>Music Filter · Same Grid</i></h2></div>
+        <p>筛选「音乐」仍沿用同一个 justified 网格：20 张 1:1 封面卡片只显示当前文件夹的音乐；不切换曲目表，没有「播放全部」或底部 Dock，点击封面进入独立 Now Playing。</p>
+      </div>
+      <div class="board" id="b-music">
+  <div class="aurora-scene " aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+  <header class="winbar">
+    <div class="wb-brand"><span class="x-mark">X</span><strong>X–MEDIA</strong><span class="wb-slash">/</span><span>2024 秋</span></div>
+    <div class="wb-history"><svg class="ic "><use href="#i-chev-left"/></svg><svg class="ic dim"><use href="#i-chev-right"/></svg></div>
+    <div class="wb-search"><svg class="ic "><use href="#i-search"/></svg><span>搜索当前文件夹</span><kbd>Ctrl K</kbd></div>
+    <div class="wb-right">
+      <span class="theme-chip"><i></i>极光玻璃</span>
+      <button class="icon-btn" aria-label="命令面板"><svg class="ic "><use href="#i-command"/></svg></button>
+      <button class="icon-btn" aria-label="设置"><svg class="ic "><use href="#i-settings"/></svg></button>
+      <span class="avatar">R</span>
+      <div class="win-controls"><svg class="ic "><use href="#i-min"/></svg><svg class="ic "><use href="#i-max"/></svg><svg class="ic "><use href="#i-close"/></svg></div>
+    </div>
+  </header>
+  <div class="stage full">
+    <aside class="side">
+    <div class="side-label"><span>文件夹</span><i>FOLDERS</i></div>
+    <div class="side-folder tree">
+      <a class="root active"><span class="tw">▾</span><svg class="ic "><use href="#i-folder"/></svg>旅行 / 2024 秋<span class="side-more">320</span></a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>相机导出</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>实况</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>音乐</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>视频</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>截图</a>
+    </div>
+    <div class="side-label"><span>最近打开</span><i>RECENT</i></div>
+    <div class="side-recent">
+      <a><i></i>2023 家庭旅行</a>
+      <a><i></i>毕业典礼</a>
+    </div>
+    <div class="library-card">
+      <div class="lc-top"><svg class="ic "><use href="#i-folder"/></svg><span>当前文件夹</span><i>已读取</i></div>
+      <strong>320 <small>个项目</small></strong>
+      <div class="storage"><span style="width:37%"></span></div>
+      <p>84.6 GB <span>/ 5 个子文件夹</span></p>
+    </div>
+  </aside>
+    <main class="main">
+      <div class="page-head">
+        <div class="page-title">
+          <h1>旅行 / 2024 秋</h1>
+          <p>当前筛选 <i>/</i> 音乐 <i>/</i> 20 首 <i>/</i> 1 小时 24 分 <i>/</i> <b>同一网格</b></p>
+        </div>
+        <div class="page-tools">
+          <div class="filter-pills"><button class="">全部<i>320</i></button><button class="">照片<i>240</i></button><button class="">视频<i>36</i></button><button class="">实况<i>24</i></button><button class="on">音乐<i>20</i></button></div>
+          <span class="tool-chip"><svg class="ic "><use href="#i-sort"/></svg>名称 A–Z<svg class="ic chev"><use href="#i-chev-down"/></svg></span>
+          <button class="icon-btn" style="width:30px;height:30px;border-radius:9px" aria-label="沉浸浏览"><svg class="ic "><use href="#i-expand"/></svg></button>
+          <button class="icon-btn" style="width:30px;height:30px;border-radius:9px" aria-label="更多"><svg class="ic "><use href="#i-more"/></svg></button>
+        </div>
+      </div>
+      <div class="grid-panel glass">
+        <div class="just-row" style="height:146px"><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg>
+  <div class="cover-tile-info"><strong>极光之后</strong><span>LUNE</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile hover" style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-night"/></svg>
+  <div class="cover-tile-info"><strong>夜航西飞</strong><span>陈婧霏</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-tidal"/></svg>
+  <div class="cover-tile-info"><strong>云与海</strong><span>周深</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-rain"/></svg>
+  <div class="cover-tile-info"><strong>潮湿的房间</strong><span>陈逾</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-amber"/></svg>
+  <div class="cover-tile-info"><strong>逆光</strong><span>孙燕姿</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-orbit"/></svg>
+  <div class="cover-tile-info"><strong>软轨道</strong><span>木星电台</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure></div><div class="just-row" style="height:146px"><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-signal"/></svg>
+  <div class="cover-tile-info"><strong>霓虹脉冲</strong><span>KIRA</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile hover" style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-static"/></svg>
+  <div class="cover-tile-info"><strong>琥珀色午后</strong><span>Mira Vale</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-night"/></svg>
+  <div class="cover-tile-info"><strong>静态绽放</strong><span>North 47</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg>
+  <div class="cover-tile-info"><strong>夜行频率</strong><span>KIRA</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-rain"/></svg>
+  <div class="cover-tile-info"><strong>凌晨四点</strong><span>Blue Hour</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-tidal"/></svg>
+  <div class="cover-tile-info"><strong>透明海岸</strong><span>Glass Coast</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure></div><div class="just-row" style="height:146px"><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg>
+  <div class="cover-tile-info"><strong>极地信标</strong><span>Polar Beacon</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile hover" style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-orbit"/></svg>
+  <div class="cover-tile-info"><strong>低空飞行</strong><span>Low Pass</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-static"/></svg>
+  <div class="cover-tile-info"><strong>月面漫步</strong><span>Moonwalk</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-amber"/></svg>
+  <div class="cover-tile-info"><strong>余温</strong><span>Afterglow</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-night"/></svg>
+  <div class="cover-tile-info"><strong>北纬 47°</strong><span>North 47</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile cover-tile " style="flex:1 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-signal"/></svg>
+  <div class="cover-tile-info"><strong>频谱</strong><span>Spectrum</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure></div><div class="just-row" style="height:146px"><figure class="tile cover-tile" style="flex:0 0 146px;width:146px;margin:0"><svg viewBox="0 0 600 600"><use href="#cover-rain"/></svg><div class="cover-tile-info"><strong>深蓝回响</strong><span>Blue Echo</span></div><span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span></figure><figure class="tile cover-tile" style="flex:0 0 146px;width:146px;margin:0"><svg viewBox="0 0 600 600"><use href="#cover-orbit"/></svg><div class="cover-tile-info"><strong>等风来</strong><span>Wait for Wind</span></div><span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span></figure></div>
+      </div>
+    </main>
+  </div>
+</div>
+    </section>
+<section class="piece" id="now">
+      <div class="piece-head">
+        <div><span class="piece-no">06</span><h2>正在播放 <i>Now Playing</i></h2></div>
+        <p>全屏沉浸视图：模糊封面背景、专辑封面光晕与大字号曲名；进度 / 波形与传输控制内置于本视图，不依赖底部常驻 Dock；⛶ / F11 可最大化隐藏标题栏（见 10），V1 不做歌词。</p>
+      </div>
+      <div class="board" id="b-now">
+  <div class="np-bg-cover"><svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg></div>
+  <div class="aurora-scene rose" aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+  <header class="winbar">
+    <div class="wb-brand"><span class="x-mark">X</span><strong>X–MEDIA</strong><span class="wb-slash">/</span><span>正在播放</span></div>
+    <div class="wb-history"><svg class="ic "><use href="#i-chev-left"/></svg><svg class="ic dim"><use href="#i-chev-right"/></svg></div>
+    <div class="wb-search"><svg class="ic "><use href="#i-search"/></svg><span>搜索当前文件夹</span><kbd>Ctrl K</kbd></div>
+    <div class="wb-right">
+      <span class="theme-chip"><i></i>极光玻璃</span>
+      <button class="icon-btn" aria-label="命令面板"><svg class="ic "><use href="#i-command"/></svg></button>
+      <button class="icon-btn" aria-label="设置"><svg class="ic "><use href="#i-settings"/></svg></button>
+      <span class="avatar">R</span>
+      <div class="win-controls"><svg class="ic "><use href="#i-min"/></svg><svg class="ic "><use href="#i-max"/></svg><svg class="ic "><use href="#i-close"/></svg></div>
+    </div>
+  </header>
+  <div class="np-stage">
+    <div class="np-hero">
+      <div class="np-cover-wrap">
+        <span class="np-halo"></span>
+        <div class="np-cover"><svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg></div>
+        <span class="np-now-chip">NOW PLAYING <b>03</b> / 20</span>
+      </div>
+      <div class="np-copy">
+        <div class="np-kicker"><b>正在播放</b><i></i><span>来自专辑《极光之后》</span><i></i><span>第 3 首，共 20 首</span></div>
+        <h1>极光之后</h1>
+        <div class="np-artist"><span>LUNE</span><em>After the Aurora</em></div>
+        <div class="np-tags"><span>氛围电子</span><span>Dream Pop</span><span>2026</span><em>FLAC · 24bit / 96kHz</em></div>
+        <div class="np-progress">
+          <span>1:42</span>
+          <div class="wave-bars"><i class="on" style="--h:8%"></i><i class="on" style="--h:14%"></i><i class="on" style="--h:22%"></i><i class="on" style="--h:16%"></i><i class="on" style="--h:30%"></i><i class="on" style="--h:24%"></i><i class="on" style="--h:36%"></i><i class="on" style="--h:18%"></i><i class="on" style="--h:28%"></i><i class="on" style="--h:44%"></i><i class="on" style="--h:32%"></i><i class="on" style="--h:20%"></i><i class="on" style="--h:38%"></i><i class="on" style="--h:26%"></i><i class="on" style="--h:48%"></i><i class="on" style="--h:34%"></i><i class="on" style="--h:22%"></i><i class="on" style="--h:30%"></i><i class="on" style="--h:42%"></i><i class="on" style="--h:28%"></i><i class="on" style="--h:18%"></i><i class="on" style="--h:36%"></i><i class="on" style="--h:50%"></i><i class="on" style="--h:32%"></i><i class="on" style="--h:24%"></i><i class="" style="--h:40%"></i><i class="" style="--h:28%"></i><i class="" style="--h:16%"></i><i class="" style="--h:34%"></i><i class="" style="--h:44%"></i><i class="" style="--h:26%"></i><i class="" style="--h:38%"></i><i class="" style="--h:20%"></i><i class="" style="--h:30%"></i><i class="" style="--h:46%"></i><i class="" style="--h:32%"></i><i class="" style="--h:22%"></i><i class="" style="--h:36%"></i><i class="" style="--h:28%"></i><i class="" style="--h:18%"></i><i class="" style="--h:40%"></i><i class="" style="--h:52%"></i><i class="" style="--h:34%"></i><i class="" style="--h:24%"></i><i class="" style="--h:42%"></i><i class="" style="--h:30%"></i><i class="" style="--h:20%"></i><i class="" style="--h:34%"></i><i class="" style="--h:26%"></i><i class="" style="--h:16%"></i><i class="" style="--h:30%"></i><i class="" style="--h:44%"></i><i class="" style="--h:28%"></i><i class="" style="--h:36%"></i><i class="" style="--h:22%"></i><i class="" style="--h:18%"></i><i class="" style="--h:28%"></i><i class="" style="--h:20%"></i></div>
+          <span>4:08</span>
+        </div>
+        <div class="np-controls">
+          <button class="np-circle small" aria-label="随机播放"><svg class="ic "><use href="#i-shuffle"/></svg></button>
+          <button class="np-circle" aria-label="上一首"><svg class="ic "><use href="#i-prev"/></svg></button>
+          <button class="np-play" aria-label="暂停"><svg class="ic "><use href="#i-pause"/></svg></button>
+          <button class="np-circle" aria-label="下一首"><svg class="ic "><use href="#i-next"/></svg></button>
+          <button class="np-circle small on" aria-label="循环模式"><svg class="ic "><use href="#i-repeat"/></svg></button>
+          <span class="np-sep"></span>
+          <button class="np-circle small" aria-label="音量"><svg class="ic "><use href="#i-volume"/></svg></button>
+          <span class="vol"><i></i></span>
+          <button class="np-circle small" aria-label="播放队列"><svg class="ic "><use href="#i-queue"/></svg></button>
+          <button class="np-circle small" aria-label="最大化 Now Playing"><svg class="ic "><use href="#i-expand"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="np-panel glass">
+      <div class="np-tabs">
+        <button class="on">播放队列 <i>20</i></button>
+        <button>歌曲信息</button>
+        <span class="right">仅 Now Playing 内有效<kbd class="glass-kbd">Esc 关闭并停止</kbd></span>
+      </div>
+      <div class="np-queue-src"><svg class="ic "><use href="#i-folder"/></svg>来自 旅行 / 2024 秋 <i>· 20 首 · 按当前排序</i></div>
+      <div class="np-queue">
+        <div class="np-qrow cur"><span class="qn">03</span><strong>极光之后</strong><small>LUNE</small><span class="qd">4:08</span></div>
+        <div class="np-qrow"><span class="qn">04</span><strong>夜航西飞</strong><small>陈婧霏</small><span class="qd">3:42</span></div>
+        <div class="np-qrow"><span class="qn">05</span><strong>云与海</strong><small>周深</small><span class="qd">4:08</span></div>
+        <div class="np-qrow"><span class="qn">06</span><strong>潮湿的房间</strong><small>陈逾</small><span class="qd">4:21</span></div>
+        <div class="np-qrow"><span class="qn">07</span><strong>逆光</strong><small>孙燕姿</small><span class="qd">4:54</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+    </section>
+<section class="piece" id="empty">
+      <div class="piece-head">
+        <div><span class="piece-no">07</span><h2>空状态 <i>Empty State</i></h2></div>
+        <p>取景框角标勾勒出拖放区，右侧三张倾斜的媒体卡片预告照片、视频、音乐与实况；下方保留最近打开的文件夹。</p>
+      </div>
+      <div class="board" id="b-empty">
+  <div class="aurora-scene " aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+  <header class="winbar">
+    <div class="wb-brand"><span class="x-mark">X</span><strong>X–MEDIA</strong><span class="wb-slash">/</span><span>文件夹</span></div>
+    <div class="wb-history"><svg class="ic "><use href="#i-chev-left"/></svg><svg class="ic dim"><use href="#i-chev-right"/></svg></div>
+    <div class="wb-search"><svg class="ic "><use href="#i-search"/></svg><span>搜索当前文件夹</span><kbd>Ctrl K</kbd></div>
+    <div class="wb-right">
+      <span class="theme-chip"><i></i>极光玻璃</span>
+      <button class="icon-btn" aria-label="命令面板"><svg class="ic "><use href="#i-command"/></svg></button>
+      <button class="icon-btn" aria-label="设置"><svg class="ic "><use href="#i-settings"/></svg></button>
+      <span class="avatar">R</span>
+      <div class="win-controls"><svg class="ic "><use href="#i-min"/></svg><svg class="ic "><use href="#i-max"/></svg><svg class="ic "><use href="#i-close"/></svg></div>
+    </div>
+  </header>
+  <div class="stage">
+    <aside class="side">
+    <div class="side-label"><span>文件夹</span><i>FOLDERS</i></div>
+    <div class="side-folder tree">
+      <a class="empty-folder"><svg class="ic "><use href="#i-folder"/></svg>尚未打开文件夹</a>
+    </div>
+    <div class="side-label"><span>快速开始</span><i>TIPS</i></div>
+    <div class="side-recent">
+      <a><i></i>拖入文件夹即可开始</a>
+      <a><i></i>Ctrl O 选择文件夹</a>
+    </div>
+    <div class="library-card">
+      <div class="lc-top"><svg class="ic "><use href="#i-folder"/></svg><span>当前文件夹</span><i>未打开</i></div>
+      <strong>0 <small>个项目</small></strong>
+      <div class="storage"><span style="width:0%"></span></div>
+      <p>0 B <span>/ 等待选择文件夹</span></p>
+    </div>
+  </aside>
+    <main class="main">
+      <div class="empty-panel glass">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <div class="empty-copy">
+          <span class="empty-chip"><i></i>本地媒体浏览器 · 只读 · 零上传</span>
+          <h1>把文件夹拖到这里，<br><mark>照片、视频、实况和音乐</mark><br>一次看完。</h1>
+          <p>文件只在本机读取，不会被移动或改动。实况照片自动配对，HEVC 视频自动生成兼容播放。</p>
+          <div class="empty-cta">
+            <button class="pill-btn"><svg class="ic "><use href="#i-folder"/></svg>选择文件夹</button>
+            <button class="ghost-btn"><svg class="ic "><use href="#i-image"/></svg>选择文件</button>
+          </div>
+          <div class="format-row">
+            <span><svg class="ic "><use href="#i-image"/></svg>HEIC</span>
+            <span><svg class="ic "><use href="#i-video"/></svg>4K HEVC</span>
+            <span><svg class="ic "><use href="#i-live"/></svg>实况自动配对</span>
+            <span><svg class="ic "><use href="#i-note"/></svg>FLAC 24bit</span>
+            <span><svg class="ic "><use href="#i-wifi-off"/></svg>零网络请求</span>
+          </div>
+          <div class="recent-block">
+            <h4>最近打开</h4>
+            <div class="recent-list">
+              <div class="recent-item"><svg class="ic "><use href="#i-folder"/></svg><strong>旅行 / 2024 秋</strong><span>D:Pictures旅行</span><span class="go"><svg class="ic "><use href="#i-arrow-ur"/></svg></span></div>
+              <div class="recent-item"><svg class="ic "><use href="#i-folder"/></svg><strong>相机导出</strong><span>D:Pictures相机导出</span><span class="go"><svg class="ic "><use href="#i-arrow-ur"/></svg></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="collage">
+          <span class="c-cover-halo"></span>
+          <div class="c-card c-photo">
+            <img src="assets/photos/p1018.jpg" alt="">
+            <div class="c-label"><strong>IMG_4821.HEIC</strong><span>4032 × 3024</span></div>
+          </div>
+          <div class="c-card c-cover"><svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg></div>
+          <div class="c-card c-video">
+            <img src="assets/photos/p1050.jpg" alt="">
+            <span class="play-dot"><svg class="ic "><use href="#i-play"/></svg></span>
+            <div class="c-label"><strong>clip_0248.MOV</strong><span>4K · 00:42</span></div>
+          </div>
+          <span class="c-float live"><svg class="ic "><use href="#i-live"/></svg>实况 · 3 秒</span>
+          <span class="c-float hevc"><svg class="ic "><use href="#i-check"/></svg>HEVC 代理已就绪</span>
+          <span class="c-float flac"><svg class="ic "><use href="#i-note"/></svg>FLAC 24bit / 96kHz</span>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+    </section>
+<section class="piece" id="cmd">
+      <div class="piece-head">
+        <div><span class="piece-no">08</span><h2>命令面板 <i>Command Palette</i></h2></div>
+        <p>Ctrl K 唤起玻璃命令面板：操作、筛选当前文件夹与文件名搜索同屏，键帽与选中项薄荷侧条强化键盘优先体验；背景为无 Dock 的混排网格。</p>
+      </div>
+      <div class="board dimmed" id="b-cmd">
+  <div class="aurora-scene " aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+  <header class="winbar">
+    <div class="wb-brand"><span class="x-mark">X</span><strong>X–MEDIA</strong><span class="wb-slash">/</span><span>2024 秋</span></div>
+    <div class="wb-history"><svg class="ic "><use href="#i-chev-left"/></svg><svg class="ic dim"><use href="#i-chev-right"/></svg></div>
+    <div class="wb-search"><svg class="ic "><use href="#i-search"/></svg><span>搜索当前文件夹</span><kbd>Ctrl K</kbd></div>
+    <div class="wb-right">
+      <span class="theme-chip"><i></i>极光玻璃</span>
+      <button class="icon-btn" aria-label="命令面板"><svg class="ic "><use href="#i-command"/></svg></button>
+      <button class="icon-btn" aria-label="设置"><svg class="ic "><use href="#i-settings"/></svg></button>
+      <span class="avatar">R</span>
+      <div class="win-controls"><svg class="ic "><use href="#i-min"/></svg><svg class="ic "><use href="#i-max"/></svg><svg class="ic "><use href="#i-close"/></svg></div>
+    </div>
+  </header>
+  <div class="stage full">
+    <aside class="side">
+    <div class="side-label"><span>文件夹</span><i>FOLDERS</i></div>
+    <div class="side-folder tree">
+      <a class="root active"><span class="tw">▾</span><svg class="ic "><use href="#i-folder"/></svg>旅行 / 2024 秋<span class="side-more">320</span></a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>相机导出</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>实况</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>音乐</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>视频</a>
+      <a class="child"><svg class="ic "><use href="#i-folder"/></svg>截图</a>
+    </div>
+    <div class="side-label"><span>最近打开</span><i>RECENT</i></div>
+    <div class="side-recent">
+      <a><i></i>2023 家庭旅行</a>
+      <a><i></i>毕业典礼</a>
+    </div>
+    <div class="library-card">
+      <div class="lc-top"><svg class="ic "><use href="#i-folder"/></svg><span>当前文件夹</span><i>已读取</i></div>
+      <strong>320 <small>个项目</small></strong>
+      <div class="storage"><span style="width:37%"></span></div>
+      <p>84.6 GB <span>/ 5 个子文件夹</span></p>
+    </div>
+  </aside>
+    <main class="main">
+      <div class="page-head">
+        <div class="page-title">
+          <h1>旅行 / 2024 秋</h1>
+          <p>Pictures <i>/</i> 旅行 <i>/</i> 2024 秋 <i>/</i> 320 个项目 <i>/</i> 84.6 GB <i>/</i> <b>只读</b></p>
+        </div>
+        <div class="page-tools">
+          <div class="filter-pills"><button class="on">全部<i>320</i></button><button class="">照片<i>240</i></button><button class="">视频<i>36</i></button><button class="">实况<i>24</i></button><button class="">音乐<i>20</i></button></div>
+          <span class="tool-chip"><svg class="ic "><use href="#i-sort"/></svg>名称 A–Z<svg class="ic chev"><use href="#i-chev-down"/></svg></span>
+          <button class="icon-btn" style="width:30px;height:30px;border-radius:9px" aria-label="沉浸浏览"><svg class="ic "><use href="#i-expand"/></svg></button>
+          <button class="icon-btn" style="width:30px;height:30px;border-radius:9px" aria-label="更多"><svg class="ic "><use href="#i-more"/></svg></button>
+        </div>
+      </div>
+      <div class="grid-panel glass">
+        <div class="folder-row">
+          <span class="folder-chip"><svg class="ic "><use href="#i-folder"/></svg>相机导出<svg class="ic "><use href="#i-chev-right"/></svg></span><span class="folder-chip"><svg class="ic "><use href="#i-folder"/></svg>实况<svg class="ic "><use href="#i-chev-right"/></svg></span><span class="folder-chip"><svg class="ic "><use href="#i-folder"/></svg>音乐<svg class="ic "><use href="#i-chev-right"/></svg></span><span class="folder-chip"><svg class="ic "><use href="#i-folder"/></svg>视频<svg class="ic "><use href="#i-chev-right"/></svg></span><span class="folder-chip"><svg class="ic "><use href="#i-folder"/></svg>截图<svg class="ic "><use href="#i-chev-right"/></svg></span>
+          <span class="folder-hint">5 个子文件夹</span>
+        </div>
+        <div class="just-row" style="height:144px">
+          <figure class="tile " style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1015.jpg" alt=""></figure>
+          <figure class="tile hover" style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1018.jpg" alt=""><div class="tile-info"><strong>IMG_4821.HEIC</strong><span>4032 × 3024 · 4.2 MB</span></div></figure>
+          <figure class="tile " style="flex:1.6 1 0;margin:0"><img src="assets/photos/p1016.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1 1 0;margin:0"><img src="assets/photos/p429.jpg" alt=""></figure>
+          <figure class="tile " style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1062.jpg" alt=""><span class="tbadge live"><svg class="ic "><use href="#i-live"/></svg>实况</span></figure>
+        </div>
+        <div class="just-row" style="height:134px">
+          <figure class="tile " style="flex:1.778 1 0;margin:0"><img src="assets/photos/p1050.jpg" alt=""><span class="tbadge "><svg class="ic "><use href="#i-play"/></svg>00:42</span></figure>
+          <figure class="tile " style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1044.jpg" alt=""></figure>
+          <figure class="tile " style="flex:0.75 1 0;margin:0"><img src="assets/photos/p1074.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1043.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1035.jpg" alt=""></figure>
+        </div>
+        <div class="just-row" style="height:142px">
+          <figure class="tile " style="flex:1.5 1 0;margin:0"><img src="assets/photos/p439.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1.333 1 0;margin:0"><img src="assets/photos/p431.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1.333 1 0;margin:0"><img src="assets/photos/p435.jpg" alt=""></figure>
+          <figure class="tile " style="flex:0.8 1 0;margin:0"><img src="assets/photos/p452.jpg" alt=""></figure>
+          <figure class="tile cover-tile " style="flex:0.9 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg>
+  <div class="cover-tile-info"><strong>极光之后</strong><span>LUNE</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure>
+        </div>
+        <div class="just-row" style="height:136px">
+          <figure class="tile " style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1084.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1 1 0;margin:0"><img src="assets/photos/p453.jpg" alt=""></figure>
+          <figure class="tile cover-tile " style="flex:0.85 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-night"/></svg>
+  <div class="cover-tile-info"><strong>夜航西飞</strong><span>陈婧霏</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure>
+          <figure class="tile " style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1019.jpg" alt=""></figure>
+          <figure class="tile " style="flex:1.4 1 0;margin:0"><img src="assets/photos/p1039.jpg" alt=""></figure>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="cmd-scrim"></div>
+  <div class="cmd-palette">
+    <div class="cmd-input"><svg class="ic "><use href="#i-search"/></svg><span class="caret"></span><span class="cmd-placeholder">输入操作或文件名…</span><kbd>Ctrl K</kbd></div>
+    <div class="cmd-scroll">
+      <div class="cmd-group">
+        <h5>操作</h5>
+        <div class="cmd-item sel">
+  <svg class="ic "><use href="#i-folder"/></svg>
+  <span>打开文件夹…</span>
+  <span class="cmd-key"><kbd class="glass-kbd">Ctrl O</kbd></span>
+</div>
+        <div class="cmd-item ">
+  <svg class="ic "><use href="#i-image"/></svg>
+  <span>打开文件…</span>
+  <span class="cmd-key"><kbd class="glass-kbd">Ctrl Shift O</kbd></span>
+</div>
+        <div class="cmd-item ">
+  <svg class="ic "><use href="#i-folder"/></svg>
+  <span>打开上级文件夹</span>
+  <span class="cmd-key"><kbd class="glass-kbd">Alt ↑</kbd></span>
+</div>
+        <div class="cmd-item ">
+  <svg class="ic "><use href="#i-rotate"/></svg>
+  <span>重新读取当前文件夹</span>
+  <span class="cmd-key"><kbd class="glass-kbd">F5</kbd></span>
+</div>
+        <div class="cmd-item ">
+  <svg class="ic "><use href="#i-slideshow"/></svg>
+  <span>开始幻灯片</span>
+  <span class="cmd-key"><kbd class="glass-kbd">S</kbd></span>
+</div>
+      </div>
+      <div class="cmd-group">
+        <h5>筛选当前文件夹</h5>
+        <div class="cmd-item ">
+  <svg class="ic "><use href="#i-image"/></svg>
+  <span>照片</span><span class="cmd-desc">240</span>
+  
+</div>
+        <div class="cmd-item ">
+  <svg class="ic "><use href="#i-live"/></svg>
+  <span>实况</span><span class="cmd-desc">24</span>
+  
+</div>
+        <div class="cmd-item ">
+  <svg class="ic "><use href="#i-note"/></svg>
+  <span>音乐</span><span class="cmd-desc">20</span>
+  
+</div>
+      </div>
+      <div class="cmd-group">
+        <h5>文件</h5>
+        <div class="cmd-item ">
+  <span class="cmd-thumb"><img src="assets/photos/p1015.jpg" alt=""></span>
+  <span>IMG_4821.HEIC</span><span class="cmd-desc">4032 × 3024 · 4.2 MB</span>
+  
+</div>
+        <div class="cmd-item ">
+  <span class="cmd-thumb"><img src="assets/photos/p1050.jpg" alt=""></span>
+  <span>clip_0248.MOV</span><span class="cmd-desc">00:42 · 4K HEVC</span>
+  
+</div>
+      </div>
+    </div>
+    <div class="cmd-foot">
+      <span class="hint"><kbd class="glass-kbd">↑ ↓</kbd>选择</span>
+      <span class="hint"><kbd class="glass-kbd">Enter</kbd>打开</span>
+      <span class="hint"><kbd class="glass-kbd">Esc</kbd>关闭</span>
+      <span class="right">X-MEDIA COMMAND PALETTE · v0.1</span>
+    </div>
+  </div>
+</div>
+    </section>
+<section class="piece" id="immersive">
+      <div class="piece-head">
+        <div><span class="piece-no">09</span><h2>沉浸浏览 <i>Immersive Browse</i></h2></div>
+        <p>F11 或工具栏 ⛶ 进入沉浸浏览：隐藏标题栏与侧栏，混排网格铺满窗口；顶部 HUD 与底部提示在鼠标静止 2.5 秒后自动隐藏，移动或按键恢复；Esc 退出回到普通窗口浏览。</p>
+      </div>
+      <div class="board" id="b-immersive">
+  <div class="aurora-scene " aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+  <div class="imm-grid">
+    <div class="imm-row" style="height:152px"><figure class="tile" style="flex:1.6 1 0;margin:0"><img src="assets/photos/p1015.jpg" alt=""></figure><figure class="tile" style="flex:0.85 1 0;margin:0"><img src="assets/photos/p1018.jpg" alt=""><div class="tile-info"><strong>IMG_4821.HEIC</strong><span>4032 × 3024 · 4.2 MB</span></div></figure><figure class="tile" style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1016.jpg" alt=""></figure><figure class="tile cover-tile " style="flex:0.9 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg>
+  <div class="cover-tile-info"><strong>极光之后</strong><span>LUNE</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile" style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1062.jpg" alt=""><span class="tbadge live"><svg class="ic "><use href="#i-live"/></svg>实况</span></figure><figure class="tile" style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1050.jpg" alt=""><span class="tbadge"><svg class="ic "><use href="#i-play"/></svg>00:42</span></figure></div>
+    <div class="imm-row" style="height:142px"><figure class="tile" style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1044.jpg" alt=""></figure><figure class="tile" style="flex:0.75 1 0;margin:0"><img src="assets/photos/p1074.jpg" alt=""></figure><figure class="tile" style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1043.jpg" alt=""></figure><figure class="tile" style="flex:1.4 1 0;margin:0"><img src="assets/photos/p1035.jpg" alt=""></figure><figure class="tile cover-tile hover" style="flex:0.85 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-night"/></svg>
+  <div class="cover-tile-info"><strong>夜航西飞</strong><span>陈婧霏</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile" style="flex:1.3 1 0;margin:0"><img src="assets/photos/p439.jpg" alt=""></figure><figure class="tile" style="flex:1.1 1 0;margin:0"><img src="assets/photos/p431.jpg" alt=""></figure></div>
+    <div class="imm-row" style="height:150px"><figure class="tile" style="flex:1.3 1 0;margin:0"><img src="assets/photos/p435.jpg" alt=""></figure><figure class="tile" style="flex:0.8 1 0;margin:0"><img src="assets/photos/p452.jpg" alt=""></figure><figure class="tile" style="flex:1 1 0;margin:0"><img src="assets/photos/p453.jpg" alt=""></figure><figure class="tile cover-tile " style="flex:0.9 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-amber"/></svg>
+  <div class="cover-tile-info"><strong>琥珀色午后</strong><span>Mira Vale</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile" style="flex:1.3 1 0;margin:0"><img src="assets/photos/p1039.jpg" alt=""></figure><figure class="tile" style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1019.jpg" alt=""></figure><figure class="tile" style="flex:1.4 1 0;margin:0"><img src="assets/photos/p1084.jpg" alt=""></figure></div>
+    <div class="imm-row" style="height:146px"><figure class="tile cover-tile " style="flex:0.85 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-rain"/></svg>
+  <div class="cover-tile-info"><strong>潮湿的房间</strong><span>陈逾</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile" style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1015.jpg" alt=""></figure><figure class="tile" style="flex:1.4 1 0;margin:0"><img src="assets/photos/p1035.jpg" alt=""></figure><figure class="tile cover-tile " style="flex:0.85 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-orbit"/></svg>
+  <div class="cover-tile-info"><strong>软轨道</strong><span>木星电台</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile" style="flex:1.4 1 0;margin:0"><img src="assets/photos/p439.jpg" alt=""></figure><figure class="tile cover-tile " style="flex:0.85 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-static"/></svg>
+  <div class="cover-tile-info"><strong>静态绽放</strong><span>North 47</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile" style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1074.jpg" alt=""></figure></div>
+    <div class="imm-row" style="height:146px"><figure class="tile" style="flex:1.5 1 0;margin:0"><img src="assets/photos/p1043.jpg" alt=""></figure><figure class="tile cover-tile " style="flex:0.85 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-signal"/></svg>
+  <div class="cover-tile-info"><strong>霓虹脉冲</strong><span>KIRA</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile" style="flex:1.4 1 0;margin:0"><img src="assets/photos/p1084.jpg" alt=""></figure><figure class="tile" style="flex:1 1 0;margin:0"><img src="assets/photos/p453.jpg" alt=""></figure><figure class="tile cover-tile " style="flex:0.85 1 0;margin:0">
+  <svg viewBox="0 0 600 600"><use href="#cover-tidal"/></svg>
+  <div class="cover-tile-info"><strong>云与海</strong><span>周深</span></div>
+  <span class="tbadge"><svg class="ic "><use href="#i-note"/></svg>音乐</span>
+</figure><figure class="tile" style="flex:0.8 1 0;margin:0"><img src="assets/photos/p1062.jpg" alt=""></figure><figure class="tile" style="flex:1.2 1 0;margin:0"><img src="assets/photos/p1039.jpg" alt=""></figure></div>
+  </div>
+  <div class="imm-hud">
+    <div class="imm-chip"><span class="x-mark">X</span><strong>X–MEDIA</strong><span class="sep">/</span><span>旅行 / 2024 秋</span><i>320 项</i></div>
+    <div class="imm-pills">
+      <button class="on">全部<i>320</i></button>
+      <button>照片<i>240</i></button>
+      <button>视频<i>36</i></button>
+      <button>实况<i>24</i></button>
+      <button>音乐<i>20</i></button>
+    </div>
+    <div class="imm-chip imm-exit"><svg class="ic "><use href="#i-expand"/></svg><span>F11 / Esc 退出</span></div>
+  </div>
+  <div class="imm-hint"><svg class="ic "><use href="#i-grid"/></svg><span>移动鼠标显示工具栏</span><i></i><span>静止 2.5 秒自动隐藏 HUD 与光标</span><i></i><span>点击媒体进入查看器 · 音乐进入 Now Playing</span></div>
+</div>
+    </section>
+<section class="piece" id="max">
+      <div class="piece-head">
+        <div><span class="piece-no">10</span><h2>单文件最大化 <i>Maximized Single File</i></h2></div>
+        <p>打开单个文件后的查看 / 播放界面也可以最大化：照片与实况按比例铺满窗口，视频带自动隐藏控制条，音频 Now Playing 重新排布封面、控制与队列；进入后隐藏标题栏与非必要面板，Esc 先还原到普通查看器。</p>
+      </div>
+      <div class="board" id="b-max">
+  <div class="aurora-scene dim" aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+  <div class="max-wrap">
+    <div class="max-panel max-photo">
+      <div class="blur-bg" style="background-image:url('assets/photos/p1015.jpg')"></div>
+      <div class="max-top"><span class="max-chip"><strong>IMG_4821.HEIC</strong> · 12 / 1,284</span><span class="max-chip"><svg class="ic "><use href="#i-expand"/></svg>Esc 退出最大化</span></div>
+      <div class="max-label">照片 / 实况 · 最大化</div>
+      <div class="max-photo-wrap"><div class="max-photo"><img src="assets/photos/p1015.jpg" alt=""></div></div>
+      <span class="tbadge live" style="left:16px;bottom:46px;z-index:8"><svg class="ic "><use href="#i-live"/></svg>实况 · Space 播放</span>
+      <div class="max-bottom-hint">Ctrl+滚轮缩放 · 双击 100% / 适应 · F11 还原 · 信息面板 / 胶片带已隐藏</div>
+    </div>
+    <div class="max-panel max-video">
+      <div class="max-video-stage"><img src="assets/photos/p1050.jpg" alt=""></div>
+      <div class="max-top"><span class="max-chip"><strong>clip_0248.MOV</strong> · 4K · 60 fps</span><span class="max-chip"><svg class="ic "><use href="#i-expand"/></svg>Esc 退出最大化</span></div>
+      <div class="max-label">视频 · 最大化</div>
+      <div class="v-controls">
+        <div class="vc-progress"><span>01:12</span><div class="vtrack"><span class="buf"></span><span class="fill"></span><span class="knob"></span><span class="tip">01:24</span></div><span>03:45</span></div>
+        <div class="vc-row">
+          <button class="vc-play" aria-label="暂停"><svg class="ic "><use href="#i-pause"/></svg></button>
+          <button class="vc-skip" aria-label="后退 5 秒"><svg class="ic "><use href="#i-prev"/></svg>5</button>
+          <button class="vc-skip" aria-label="前进 5 秒"><svg class="ic "><use href="#i-next"/></svg>5</button>
+          <span class="vc-spacer"></span>
+          <span class="vc-vol"><svg class="ic "><use href="#i-volume"/></svg><span class="bar"><i></i></span></span>
+          <span class="vc-pill">1.0× <svg class="ic "><use href="#i-chev-down"/></svg></span>
+          <button class="vc-icon" aria-label="画中画"><svg class="ic "><use href="#i-pip"/></svg></button>
+          <button class="vc-icon" aria-label="还原"><svg class="ic "><use href="#i-expand"/></svg></button>
+        </div>
+      </div>
+      <div class="max-bottom-hint">双击画面 / F11 还原 · 静止 2.5 秒控制条与光标自动隐藏</div>
+    </div>
+    <div class="max-panel max-audio">
+      <div class="np-bg-cover" style="position:absolute;inset:-30%"><svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg></div>
+      <div class="aurora-scene rose" aria-hidden="true">
+    <span class="au-blob b1"></span><span class="au-blob b2"></span><span class="au-blob b3"></span>
+    <svg class="au-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rib1" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#44FFC8" stop-opacity="0"/><stop offset=".35" stop-color="#4CFFCF" stop-opacity=".55"/><stop offset=".68" stop-color="#8D7BFF" stop-opacity=".45"/><stop offset="1" stop-color="#FF6DB3" stop-opacity="0"/></linearGradient>
+        <filter id="blurRib"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <path d="M-80 690 C 210 360, 410 770, 690 450 S 1170 300, 1690 570" fill="none" stroke="url(#rib1)" stroke-width="115" filter="url(#blurRib)"/>
+      <path d="M-80 650 C 250 380, 450 730, 740 430 S 1200 330, 1690 520" fill="none" stroke="url(#rib1)" stroke-width="18" opacity=".55"/>
+    </svg>
+    <span class="grain"></span>
+  </div>
+      <div class="max-top"><span class="max-chip"><strong>正在播放</strong> · Now Playing</span><span class="max-chip"><svg class="ic "><use href="#i-expand"/></svg>Esc 退出最大化</span></div>
+      <div class="max-label">音频 / Now Playing · 最大化</div>
+      <div class="max-audio-body">
+        <div class="max-cover"><svg viewBox="0 0 600 600"><use href="#cover-polaris"/></svg></div>
+        <div class="max-audio-title">极光之后</div>
+        <div class="max-audio-artist">LUNE <em>After the Aurora</em></div>
+        <div class="np-tags"><span>氛围电子</span><span>2026</span><em>FLAC · 24bit / 96kHz</em></div>
+        <div class="np-progress"><span>1:42</span><div class="wave-bars"><i class="on" style="--h:8%"></i><i class="on" style="--h:14%"></i><i class="on" style="--h:22%"></i><i class="on" style="--h:16%"></i><i class="on" style="--h:30%"></i><i class="on" style="--h:24%"></i><i class="on" style="--h:36%"></i><i class="on" style="--h:18%"></i><i class="on" style="--h:28%"></i><i class="on" style="--h:44%"></i><i class="on" style="--h:32%"></i><i class="on" style="--h:20%"></i><i class="on" style="--h:38%"></i><i class="on" style="--h:26%"></i><i class="on" style="--h:48%"></i><i class="on" style="--h:34%"></i><i class="" style="--h:22%"></i><i class="" style="--h:30%"></i><i class="" style="--h:42%"></i><i class="" style="--h:28%"></i><i class="" style="--h:18%"></i><i class="" style="--h:36%"></i><i class="" style="--h:50%"></i><i class="" style="--h:32%"></i><i class="" style="--h:24%"></i><i class="" style="--h:40%"></i><i class="" style="--h:28%"></i><i class="" style="--h:16%"></i><i class="" style="--h:34%"></i><i class="" style="--h:44%"></i><i class="" style="--h:26%"></i><i class="" style="--h:38%"></i><i class="" style="--h:20%"></i><i class="" style="--h:30%"></i><i class="" style="--h:46%"></i><i class="" style="--h:32%"></i></div><span>4:08</span></div>
+        <div class="np-controls">
+          <button class="np-circle" aria-label="随机"><svg class="ic "><use href="#i-shuffle"/></svg></button>
+          <button class="np-circle" aria-label="上一首"><svg class="ic "><use href="#i-prev"/></svg></button>
+          <button class="np-play" aria-label="暂停"><svg class="ic "><use href="#i-pause"/></svg></button>
+          <button class="np-circle" aria-label="下一首"><svg class="ic "><use href="#i-next"/></svg></button>
+          <button class="np-circle on" aria-label="循环"><svg class="ic "><use href="#i-repeat"/></svg></button>
+          <span class="np-sep"></span>
+          <button class="np-circle" aria-label="音量"><svg class="ic "><use href="#i-volume"/></svg></button>
+          <span class="vol"><i></i></span>
+        </div>
+        <div class="max-audio-queue">
+          <div class="qhead"><b>播放队列 20</b><span>歌曲信息</span></div>
+          <div class="qsrc"><svg class="ic "><use href="#i-folder"/></svg>来自 旅行 / 2024 秋 · 20 首</div>
+          <div class="qrow cur"><span>03</span><strong>极光之后</strong><small>LUNE</small><i>4:08</i></div>
+          <div class="qrow"><span>04</span><strong>夜航西飞</strong><small>陈婧霏</small><i>3:42</i></div>
+          <div class="qrow"><span>05</span><strong>云与海</strong><small>周深</small><i>4:08</i></div>
+          <div class="qrow"><span>06</span><strong>潮湿的房间</strong><small>陈逾</small><i>4:21</i></div>
+          <div class="qrow"><span>07</span><strong>逆光</strong><small>孙燕姿</small><i>4:54</i></div>
+          <div class="qrow"><span>08</span><strong>软轨道</strong><small>木星电台</small><i>4:12</i></div>
+          <div class="qrow"><span>09</span><strong>霓虹脉冲</strong><small>KIRA</small><i>3:18</i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    </section>
+  </main>
+</body>
+</html>
