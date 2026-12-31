@@ -1,1 +1,4 @@
 /target
+
+# Local FFmpeg sidecar binaries (fetch with scripts/fetch-ffmpeg.ps1)
+/vendor/ffmpeg/bin/*.exe

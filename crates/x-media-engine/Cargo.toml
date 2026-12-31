@@ -8,3 +8,6 @@ rust-version.workspace = true
 [dependencies]
 x-media-core = { path = "../x-media-core" }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp", "tiff", "rayon"] }
+lofty = "0.22"
+symphonia = { version = "0.5", features = ["all"] }
+cpal = "0.15"

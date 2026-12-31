@@ -2,14 +2,15 @@
 
 mod app;
 mod icons;
+mod storage;
 mod theme;
 
 use std::borrow::Cow;
 use std::path::PathBuf;
 
 use gpui::{
-    App, AppContext as _, TaskExt as _, TitlebarOptions, WindowBackgroundAppearance, WindowBounds,
-    WindowOptions, px, size,
+    App, AppContext as _, Bounds, TaskExt as _, TitlebarOptions, WindowBackgroundAppearance,
+    WindowBounds, WindowOptions, point, px, size,
 };
 use gpui_platform::application;
 
@@ -22,7 +23,19 @@ const CORMORANT_ITALIC: &[u8] =
     include_bytes!("../assets/fonts/CormorantGaramond-Italic[wght].ttf");
 
 fn main() {
-    let initial = std::env::args().skip(1).find(|arg| !arg.starts_with('-')).map(PathBuf::from);
+    let stored = storage::load();
+    let arg_path = std::env::args()
+        .skip(1)
+        .find(|arg| !arg.starts_with('-'))
+        .map(PathBuf::from);
+    let has_arg = arg_path.is_some();
+    let initial = arg_path.or_else(|| {
+        stored
+            .last_folder
+            .as_ref()
+            .map(PathBuf::from)
+            .filter(|path| path.is_dir())
+    });
     let background = theme::preload_background();
 
     application().run(move |cx: &mut App| {
@@ -43,7 +56,21 @@ fn main() {
         })
         .detach();
 
-        let window_bounds = WindowBounds::centered(None, size(px(1440.0), px(900.0)), cx);
+        let window_bounds = stored
+            .bounds
+            .as_ref()
+            .map(|b| {
+                let bounds = Bounds::new(
+                    point(px(b.x), px(b.y)),
+                    size(px(b.width.max(960.0)), px(b.height.max(620.0))),
+                );
+                if b.maximized {
+                    WindowBounds::Maximized(bounds)
+                } else {
+                    WindowBounds::Windowed(bounds)
+                }
+            })
+            .unwrap_or_else(|| WindowBounds::centered(None, size(px(1440.0), px(900.0)), cx));
         let options = WindowOptions {
             window_bounds: Some(window_bounds),
             window_min_size: Some(size(px(960.0), px(620.0))),
@@ -60,8 +87,18 @@ fn main() {
             ..Default::default()
         };
 
+        let stored_state = stored.clone();
         cx.open_window(options, move |window, cx| {
-            cx.new(|cx| XMediaApp::new(window, cx, initial.clone(), background.clone()))
+            cx.new(|cx| {
+                XMediaApp::new(
+                    window,
+                    cx,
+                    initial.clone(),
+                    !has_arg,
+                    stored_state.clone(),
+                    background.clone(),
+                )
+            })
         })
         .detach_and_log_err(cx);
         cx.activate(true);
