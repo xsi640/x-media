@@ -1098,3 +1098,116 @@ mod wic_tests {
         let _ = fs::remove_dir_all(&dir);
     }
 }
+
+#[derive(Clone, Debug, Default)]
+pub struct VideoDetails {
+    pub video_codec: Option<String>,
+    pub fps: Option<f32>,
+    pub bitrate_kbps: Option<u32>,
+    pub audio_codec: Option<String>,
+}
+
+impl VideoDetails {
+    pub fn is_empty(&self) -> bool {
+        self.video_codec.is_none()
+            && self.fps.is_none()
+            && self.bitrate_kbps.is_none()
+            && self.audio_codec.is_none()
+    }
+}
+
+/// Probe video/audio stream codec, frame rate and bitrate via ffprobe.
+pub fn probe_video_details(src: &Path) -> VideoDetails {
+    let mut details = VideoDetails::default();
+    let src_str = src.to_string_lossy().to_string();
+    let Some(output) = run_ffprobe(&[
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=codec_type,codec_name,avg_frame_rate,bit_rate",
+        "-of",
+        "csv=p=0",
+        &src_str,
+    ]) else {
+        return details;
+    };
+    for line in output.lines() {
+        let fields: Vec<&str> = line.split(',').collect();
+        let kind = fields.first().copied().unwrap_or("").trim();
+        let codec = fields.get(1).map(|s| s.trim().to_string()).filter(|s| !s.is_empty() && s != "N/A");
+        match kind {
+            "video" => {
+                if details.video_codec.is_none() {
+                    details.video_codec = codec;
+                }
+                if details.fps.is_none() {
+                    if let Some(rate) = fields.get(2).map(|s| s.trim()) {
+                        let mut parts = rate.split('/');
+                        if let (Some(n), Some(d)) = (parts.next(), parts.next()) {
+                            if let (Ok(n), Ok(d)) = (n.parse::<f32>(), d.parse::<f32>()) {
+                                if d > 0.0 && n > 0.0 {
+                                    details.fps = Some(n / d);
+                                }
+                            }
+                        }
+                    }
+                }
+                if details.bitrate_kbps.is_none() {
+                    if let Some(bits) = fields
+                        .iter()
+                        .skip(2)
+                        .find_map(|s| s.trim().parse::<u64>().ok())
+                    {
+                        if bits > 0 {
+                            details.bitrate_kbps = Some((bits / 1000) as u32);
+                        }
+                    }
+                }
+            }
+            "audio" => {
+                if details.audio_codec.is_none() {
+                    details.audio_codec = codec;
+                }
+            }
+            _ => {}
+        }
+    }
+    details
+}
+
+/// Grab a single BGRA frame at `seconds` (used for paused frame stepping).
+pub fn grab_video_frame(src: &Path, seconds: f32, max_width: u32) -> Option<(u32, u32, Vec<u8>)> {
+    let ffmpeg = find_ffmpeg()?;
+    let meta = probe_video_meta(src);
+    let src_w = meta.width.unwrap_or(1280).max(2);
+    let src_h = meta.height.unwrap_or(720).max(2);
+    let scale_w = (src_w.min(max_width.max(160)) & !1).max(2);
+    let scale_h = (((src_h as f32 * scale_w as f32 / src_w as f32).round() as u32) & !1).max(2);
+    let output = command_no_window(&ffmpeg.to_string_lossy())
+        .arg("-ss")
+        .arg(format!("{:.3}", seconds.max(0.0)))
+        .arg("-i")
+        .arg(src)
+        .arg("-an")
+        .arg("-frames:v")
+        .arg("1")
+        .arg("-vf")
+        .arg(format!("scale={scale_w}:{scale_h}"))
+        .arg("-f")
+        .arg("rawvideo")
+        .arg("-pix_fmt")
+        .arg("bgra")
+        .arg("-")
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let expected = (scale_w as usize) * (scale_h as usize) * 4;
+    if output.stdout.len() < expected {
+        return None;
+    }
+    Some((scale_w, scale_h, output.stdout[..expected].to_vec()))
+}

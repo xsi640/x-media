@@ -2,6 +2,7 @@
 
 mod app;
 mod icons;
+mod media_keys;
 mod storage;
 mod theme;
 
@@ -22,7 +23,40 @@ const SHARE_TECH_MONO: &[u8] = include_bytes!("../assets/fonts/ShareTechMono-Reg
 const CORMORANT_ITALIC: &[u8] =
     include_bytes!("../assets/fonts/CormorantGaramond-Italic[wght].ttf");
 
+#[cfg(windows)]
+fn ensure_single_instance() -> bool {
+    use windows::core::PCWSTR;
+    use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
+    use windows::Win32::System::Threading::CreateMutexW;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        FindWindowW, SetForegroundWindow, ShowWindow, SW_RESTORE,
+    };
+    unsafe {
+        let name: Vec<u16> = "Local\\XMediaSingleInstance\0".encode_utf16().collect();
+        if let Ok(handle) = CreateMutexW(None, true, PCWSTR(name.as_ptr())) {
+            if GetLastError() == ERROR_ALREADY_EXISTS {
+                let title: Vec<u16> = "X Media\0".encode_utf16().collect();
+                if let Ok(hwnd) = FindWindowW(None, PCWSTR(title.as_ptr())) {
+                    let _ = ShowWindow(hwnd, SW_RESTORE);
+                    let _ = SetForegroundWindow(hwnd);
+                }
+                return false;
+            }
+            let _ = handle;
+        }
+    }
+    true
+}
+
+#[cfg(not(windows))]
+fn ensure_single_instance() -> bool {
+    true
+}
+
 fn main() {
+    if !ensure_single_instance() {
+        return;
+    }
     let stored = storage::load();
     let arg_path = std::env::args()
         .skip(1)

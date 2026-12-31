@@ -22,7 +22,9 @@ use x_media_i18n::{
 };
 
 use crate::{
-    icons, theme,
+    icons,
+    media_keys::{MediaKey, MediaKeys},
+    theme,
     storage::{PersistedState, SavedBounds},
 };
 
@@ -258,6 +260,7 @@ pub struct XMediaApp {
     viewer_pan: (f32, f32),
     viewer_drag_last: Option<(f32, f32)>,
     viewer_exif: x_media_engine::ExifMeta,
+    viewer_video_details: x_media_engine::VideoDetails,
     viewer_source: Option<PathBuf>,
     viewer_rotation: u8,
     viewer_rotated_path: Option<(PathBuf, u8, PathBuf)>,
@@ -295,6 +298,7 @@ pub struct XMediaApp {
     muted: bool,
     np_handled_finished: bool,
     audio: x_media_engine::AudioHost,
+    media_keys: MediaKeys,
     now_playing: Option<usize>,
     np_maximized: bool,
     np_state: x_media_engine::PlaybackState,
@@ -369,6 +373,7 @@ impl XMediaApp {
             viewer_pan: (0.0, 0.0),
             viewer_drag_last: None,
             viewer_exif: x_media_engine::ExifMeta::default(),
+            viewer_video_details: x_media_engine::VideoDetails::default(),
             viewer_source: None,
             viewer_rotation: 0,
             viewer_rotated_path: None,
@@ -406,6 +411,7 @@ impl XMediaApp {
             muted: false,
             np_handled_finished: false,
             audio: x_media_engine::AudioHost::new(),
+            media_keys: MediaKeys::start(),
             now_playing: None,
             np_maximized: false,
             np_state: x_media_engine::PlaybackState::default(),
@@ -459,6 +465,10 @@ impl XMediaApp {
                         changed = true;
                     }
                     if app.poll_slideshow() {
+                        changed = true;
+                    }
+                    while let Some(key) = app.media_keys.try_recv() {
+                        app.handle_media_key(key, cx);
                         changed = true;
                     }
                     if app.poll_audio() {
@@ -1134,6 +1144,78 @@ impl XMediaApp {
         cx.notify();
     }
 
+    fn step_video_frame(&mut self, delta: i32, cx: &mut Context<Self>) {
+        let Some(index) = self.viewer else { return };
+        let Some(item) = self.listing.items.get(index) else { return };
+        if item.kind != MediaKind::Video {
+            return;
+        }
+        let path = item.path.clone();
+        if self.video_playing || self.video_playback.is_some() {
+            self.video_playing = false;
+            self.video_playback = None;
+            self.audio.stop();
+        }
+        let duration = self
+            .video_duration
+            .max(item.duration_ms.unwrap_or(0) as f32 / 1000.0);
+        let target = (self.video_position + delta as f32 / 24.0).clamp(0.0, duration.max(0.0));
+        if let Some((width, height, frame)) =
+            x_media_engine::grab_video_frame(&path, target, 960)
+        {
+            if let Some(buffer) = image::RgbaImage::from_raw(width, height, frame) {
+                let render = RenderImage::new(vec![image::Frame::new(buffer)]);
+                self.video_frame_image = Some(Arc::new(render));
+            }
+        }
+        self.video_position = target;
+        self.video_controls_visible = true;
+        self.last_activity = Instant::now();
+        cx.notify();
+    }
+
+    fn handle_media_key(&mut self, key: MediaKey, cx: &mut Context<Self>) {
+        match key {
+            MediaKey::PlayPause => {
+                if self.now_playing.is_some() {
+                    self.audio.toggle_pause();
+                } else if let Some(index) = self.viewer {
+                    if let Some(item) = self.listing.items.get(index) {
+                        if item.kind == MediaKind::Video {
+                            self.toggle_video_pause(cx);
+                        } else if item.live {
+                            self.toggle_live_playback(cx);
+                        }
+                    }
+                }
+            }
+            MediaKey::Next | MediaKey::Prev => {
+                if self.now_playing.is_some() {
+                    let delta = if matches!(key, MediaKey::Next) { 1 } else { -1 };
+                    self.np_step_inner(delta, cx);
+                }
+            }
+            MediaKey::Stop => {
+                if self.now_playing.is_some() {
+                    self.now_playing = None;
+                    self.np_maximized = false;
+                    self.audio.stop();
+                }
+            }
+        }
+    }
+
+    fn np_step_inner(&mut self, delta: isize, cx: &mut Context<Self>) {
+        let Some(current) = self.now_playing else { return };
+        let seq = self.audio_sequence();
+        if seq.is_empty() {
+            return;
+        }
+        let pos = seq.iter().position(|&idx| idx == current).unwrap_or(0) as isize;
+        let next = (pos + delta).rem_euclid(seq.len() as isize) as usize;
+        self.start_audio_index(seq[next], cx);
+    }
+
     fn advance_audio_after_end(&mut self, cx: &mut Context<Self>) {
         let Some(current) = self.now_playing else { return };
         let seq = self.audio_sequence();
@@ -1717,6 +1799,11 @@ impl XMediaApp {
             } else {
                 x_media_engine::ExifMeta::default()
             };
+            self.viewer_video_details = if item_kind == MediaKind::Video {
+                x_media_engine::probe_video_details(&item_path)
+            } else {
+                x_media_engine::VideoDetails::default()
+            };
             self.viewer_rotation = 0;
             self.viewer_rotated_path = None;
             self.viewer_source = if item_kind == MediaKind::Image {
@@ -1823,9 +1910,11 @@ impl XMediaApp {
         self.viewer_rotation = 0;
         self.viewer_rotated_path = None;
         self.viewer_source = None;
+        self.viewer_video_details = x_media_engine::VideoDetails::default();
         if let Some(next_item) = self.listing.items.get(indices[next]) {
             if next_item.kind == MediaKind::Video {
                 self.video_duration = next_item.duration_ms.unwrap_or(0) as f32 / 1000.0;
+                self.viewer_video_details = x_media_engine::probe_video_details(&next_item.path);
                 self.start_video_playback(next_item.path.clone(), 0.0);
             } else if next_item.kind == MediaKind::Image {
                 self.viewer_source = Some(x_media_engine::viewer_image_path(
@@ -2154,6 +2243,8 @@ impl XMediaApp {
                 }
                 "m" | "M" => self.toggle_mute(cx),
                 "[" | "]" => self.cycle_video_speed(cx),
+                "," => self.step_video_frame(-1, cx),
+                "." => self.step_video_frame(1, cx),
                 "+" | "=" => self.viewer_zoom_by(1.25, cx),
                 "-" => self.viewer_zoom_by(0.8, cx),
                 "0" => {
@@ -6436,6 +6527,34 @@ impl XMediaApp {
                             ))
                         }),
                 )
+                .when(item.kind == MediaKind::Video && !self.viewer_video_details.is_empty(), |el| {
+                    let d = &self.viewer_video_details;
+                    let mut sec = div()
+                        .flex()
+                        .flex_col()
+                        .mt(px(10.0))
+                        .pt(px(10.0))
+                        .border_t_1()
+                        .border_color(theme::a(0xffffff, 0.08));
+                    if let Some(codec) = &d.video_codec {
+                        sec = sec.child(info_row("视频编码", codec.to_uppercase()));
+                    }
+                    if let Some(fps) = d.fps {
+                        sec = sec.child(info_row("帧率", format!("{fps:.2} fps")));
+                    }
+                    if let Some(kbps) = d.bitrate_kbps {
+                        let text = if kbps >= 1000 {
+                            format!("{:.1} Mbps", kbps as f32 / 1000.0)
+                        } else {
+                            format!("{kbps} kbps")
+                        };
+                        sec = sec.child(info_row("码率", text));
+                    }
+                    if let Some(audio) = &d.audio_codec {
+                        sec = sec.child(info_row("音频编码", audio.to_uppercase()));
+                    }
+                    el.child(sec)
+                })
                 .child({
                     let reveal_path = item.path.clone();
                     let copy_path = item.path.clone();

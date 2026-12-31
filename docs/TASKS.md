@@ -4,12 +4,103 @@
 > 状态图例：`[x]` 已完成 · `[~]` 部分完成 / 有已知缺口 · `[ ]` 未开始
 > 验收基准：`docs/PRD.md` v0.2、`docs/DESIGN.md` v0.4、`design/wireframes/`、`design/previews/`
 
+
+## 交接摘要（2026-12-31）
+
+### 当前任务目标
+完成 X Media V1 的剩余功能并达到可交付状态：文件夹浏览、图片/实况/视频/音乐查看与播放、搜索排序、沉浸与最大化、设置/命令面板、持久化、打包分发。
+当前代码已可构建运行，但存在一个**高优先级界面缩放/布局缺陷**（见「已知问题」），需要先在真实高 DPI 环境下修复后再做最终验收。
+
+### 仓库与提交状态
+- 当前分支：`main`，最近提交：`9a58add feat: complete playback controls, live preview, media keys, WIC decode, and task tracking`
+- **存在未提交工作树改动**（在 `9a58add` 之后继续开发，尚未 commit）：
+  - `.gitignore`：忽略 `/dist/` 发布目录
+  - `crates/x-media-app/src/main.rs`：接入 `media_keys` 模块；Windows 单实例互斥（`CreateMutexW` + 前置已有窗口）
+  - `crates/x-media-app/src/app.rs`：媒体键事件循环接入、视频信息面板（编码/帧率/码率/音轨）、`,`/`.` 逐帧，以及上一轮未提交的若干 UI/控制逻辑（以 `git diff` 为准）
+  - `crates/x-media-app/Cargo.toml`：Windows `windows` crate 增加 `Win32_System_Threading` / `Win32_Security`
+  - `crates/x-media-engine/src/lib.rs`：`probe_video_details`、`grab_video_frame`
+  - `docs/TASKS.md`、`README.md`：任务与状态更新
+- 本地 `vendor/ffmpeg/bin/{ffmpeg,ffprobe}.exe` 已存在但被 `.gitignore` 忽略（单个约 106 MB，超过 GitHub 100 MB 限制）；`scripts/fetch-ffmpeg.ps1` 可重新下载。
+- `dist/` 已生成本地发布包并忽略：`dist/x-media-windows-x64.zip`（约 86 MB，包内 exe 冒烟启动通过）。
+
+### 已完成的工作（代码现状）
+- 工程：Rust 2024 workspace（core/i18n/engine/app）、GPUI 0.3 自绘标题栏、字体/极光背景内嵌
+- 浏览：文件夹读取/拖放/打开文件、历史前进后退、最近打开、子文件夹卡片、筛选胶囊（1–5 快捷键）、搜索（文件名 + 音频标签）、六态排序、justified 网格、悬停信息、右键只读菜单、Toast、键盘网格导航
+- 图片：查看器、缩放/平移、旋转 R/Shift+R、胶片带、信息面板 + JPEG EXIF + 资源管理器定位/复制路径、幻灯片（3/5/8s 可设）、单文件最大化、F11 沉浸浏览（HUD 自动隐藏）
+- 实况：同文件夹同名配对、HEIC 优先、配对片段记录；查看器内叠加播放配对 MOV；网格悬停 400ms 静音预览（设置可关）
+- 视频：FFmpeg sidecar 探测/抽帧；raw BGRA 24fps 帧流 → GPUI 纹理；播放/暂停/恢复、20 分段点击 seek、音量/静音、倍速 0.5–2×、J/L 快退快进、,/` . ` 逐帧、M 静音、Space、单击播放暂停、双击最大化、控制条自动隐藏、重播、自动连播设置、信息面板编码信息；无 FFmpeg 时回退系统播放器
+- 音频/Now Playing：lofty 标签/封面、symphonia 全格式解码 + cpal 输出、FFmpeg 音频转码兜底、队列、点击分段 seek、音量/静音、四种播放模式与播完推进、Now Playing 最大化、空间/方向键/Esc/F11
+- 系统：WIC 回退解码 HEIC/HEIF（依赖系统 HEIF 扩展）、Windows 全局媒体键热键、单实例、设置/会话持久化（`%LOCALAPPDATA%\X Media\settings.json`）、中英切换（部分文案未国际化）、清理缓存、快捷键面板 `?`、命令面板 Ctrl+K、打包脚本与 FFmpeg 下载脚本
+
+### 尚未完成的工作
+- **P0（阻塞交付）**：高 DPI/窄窗口布局与缩放修复（见「已知问题」）；真实 HEIC 文件验证；视频 GUI 端完整手动验收（声画同步、倍速音轨等）；实况悬停/内嵌播放手动验收
+- 视频：画中画（PiP）；HEVC/不兼容编码代理转码缓存；完整错误态与重试 UI；`/` 界面里未确认的边界状态
+- 音频/Now Playing：Windows SMTC（标题/封面/进度同步，目前只有全局媒体热键）；无法解码格式转码实测；进度条拖动 seek（目前为 20 分段点击）
+- 界面：完整英文国际化（许多硬编码中文）；可折叠懒加载完整文件夹树；网格滚动位置恢复；最大化隐藏光标；100% 缩放精确对应；双击图片 100%/适应；Ctrl+滚轮缩放；平移边界限制；完整动画/减少动效/无障碍
+- 系统/发布：大目录 500/5000 项性能实测；`scripts/package.ps1` 在干净机器/桌面实测；发布包体积与许可最终核对；`settings.json` 路径含 `\\?\` 前缀（可读但不够美观）
+- 测试：GUI 人工验收清单（见 PRD §9）
+
+### 修改过的主要文件及目的
+- `crates/x-media-app/src/app.rs`：主 UI 与状态机；查看器、音频/视频播放、Now Playing、设置/命令/快捷键面板、持久化、媒体键、新控制逻辑
+- `crates/x-media-app/src/main.rs`：窗口初始化、字体/背景、读取持久化 bounds/上次文件夹、单实例
+- `crates/x-media-app/src/storage.rs`：`PersistedState` 原子读写
+- `crates/x-media-app/src/media_keys.rs`：Windows 全局媒体键热键线程（RegisterHotKey）
+- `crates/x-media-app/src/theme.rs` / `icons.rs`：Aurora 主题令牌/字体/图标
+- `crates/x-media-engine/src/lib.rs`：目录读取/实况配对/缩略图/ffprobe/EXIF/WIC/旋转/音频元数据/视频详情/单帧抓取/转码
+- `crates/x-media-engine/src/audio.rs`：symphonia 解码 + cpal 输出线程
+- `crates/x-media-engine/src/video.rs`：FFmpeg rawvideo 帧流（`-readrate`、24fps、最大 960 宽）
+- `crates/x-media-core/src/lib.rs`：MediaItem/Filter/SortKey/搜索排序/Duration/时间格式化
+- `crates/x-media-app/Cargo.toml`、`crates/x-media-engine/Cargo.toml`：新增 serde/serde_json/windows/lofty/symphonia/cpal 依赖与 feature
+- `scripts/fetch-ffmpeg.ps1`、`scripts/package.ps1`：sidecar 下载与打包
+- `vendor/ffmpeg/`：LICENSE/README（exe 本地忽略）
+- `docs/PRD.md`、`docs/DESIGN.md`、`design/`、`README.md`、`AGENTS.md`：需求/设计/文档
+
+### 当前实现思路与重要技术决策
+- 所有媒体默认混排同一 justified 网格，类型筛选只过滤不换布局；无清单页/曲目表/Dock；音乐在独立 Now Playing 中播放，关闭即停。
+- FFmpeg 仅作为 sidecar 子进程（显式参数、无 shell、超时/终止；`vendor/ffmpeg/bin` 自动搜索，env 可覆盖）；视频帧经由后台线程读 raw BGRA，每 40ms 定时器更新 GPUI RenderImage；音频用 symphonia + cpal 专用音频线程。
+- 窗口状态/设置持久化用 `serde_json` 原子写（临时文件 + rename）；窗口 bounds 500ms 防抖。
+- 媒体键用 Windows `RegisterHotKey` 全局热键线程经 mpsc 送入 UI 定时器。
+- 单实例用 Windows 命名互斥量（`Local\XMediaSingleInstance`）；重复启动尝试 `FindWindowW("X Media")` 前置已有窗口（未转发新文件路径）。
+- 渲染全部用 GPUI 自绘（无 webview）；列表目前非虚拟化（一次性构建所有行）。
+
+### 已知问题 / 错误 / 风险
+1. **【P0／未修复】高 DPI（屏幕 2560×1440，150% 缩放）下界面错位**
+   - 现象（`F:\屏幕录像` 实测截图）：标题栏/页面标题紧贴顶部、文字显得很小；侧栏保持 236px 宽而非紧凑模式；无缩略图的视频 tile 在内容区左侧挤成多列竖线伪影，网格没有正确铺满面板。
+   - 初步判断：`window.viewport_size()` 返回的宽度（疑似 1455/物理或未按 scale 换算）与 GPUI 逻辑坐标/实际可绘制逻辑宽度（约 960–970）不一致，导致 `compact = width < 1180` 未触发、`panel_inner_w` / `render_main` 的可用宽度计算偏大、tile 宽度与窗口溢出。**继续开发前优先验证 `viewport_size()` / `window.bounds()` / `scale_factor()` 的关系并统一使用逻辑尺寸**；修复后重新检查标题栏高度/字体缩放（用户反馈文字太小）。
+2. **未验证代码**：
+   - 媒体键全局热键未在真实键盘上验证（只确认线程与编译）。
+   - 视频 GUI 端播放/音画同步/倍速音画漂移未逐一人工验收（引擎测试通过）。
+   - HEIC WIC 解码仅用 PNG 验证 WIC 管线，尚无真实 HEIC 文件（且依赖系统 HEIF 扩展）。
+   - 实况网格悬停预览/查看器内嵌播放未在真实实况样本上验收。
+   - 单实例第二次启动前置窗口行为未实测（窗口标题匹配依赖 `X Media`）。
+   - 打包 zip 仅包内 exe 启动冒烟；未在另一台干净机器测试。
+3. `settings.json` 的 `last_folder`/`recent` 保存为 `\\?\F:\...`（canonicalize 前缀），功能可用但显示/兼容性可清理。
+4. 视频逐帧/seek 以 20 分段/单帧抓取实现，存在精确 seek 与性能边界；音频暂停继续在 1× 以外已停音轨。
+5. 没有虚拟化，大目录（数千项）渲染/滚动性能有风险；`window` 双重尺度下 `viewer_available_size` 等尺寸计算也可能受上述 P0 影响。
+6. 部分硬编码中文未走 i18n，切英文后仍显示中文；文件夹树只显示当前目录直接子文件夹。
+7. `find_ffmpeg` 使用祖先目录+vendor 搜索；打包时脚本会复制 sidecar 到 exe 同目录。
+
+### 下一步优先级
+1. **P0**：修复高 DPI/缩放布局（标题栏、文字尺寸、紧凑断点 1180、面板/网格宽度、无缩略图 tile 占位渲染）；用 150% 缩放的 2560×1440 屏幕复测截图；恢复窗口 bounds 时统一逻辑/物理像素。
+2. **P0**：真实资源验收：真实 HEIC、实况 MOV、MP4 视频与 WAV/MP3/FLAC 音频；修正暴露的问题；补无障碍/减少动效。
+3. **P1**：视频 PiP、HEVC 代理转码缓存、错误态 UI、进度条拖动；SMTC 元数据同步；完整英文国际化；可折叠懒加载文件夹树；网格滚动恢复与光标隐藏。
+4. **P1**：性能测试（500/5000 文件）、清理 `settings.json` 路径、修正 `viewer_available_size` 依赖窗口 DPI；补齐 UI 自动化/手动验收清单。
+5. **P2**：在干净机器验证 `dist/x-media-windows-x64.zip`；如需 Inno Setup 安装包。
+
+### 继续工作上下文
+- 构建：`cargo build -p x-media-app --offline`；测试：`cargo test --workspace --offline`（最近结果 core 4、engine 5 通过；engine 视频测试会用 `vendor/ffmpeg/bin/ffmpeg.exe` 生成样片，无 FFmpeg 会自动跳过）
+- 运行：`target\debug\x-media-app.exe <文件夹>`（sidecar 自动查找 `vendor/ffmpeg/bin`；注意若已有实例会因单实例互斥退出）
+- 调试窗口：可用 PowerShell `Get-Process x-media-app` 查 PID；`PrintWindow` 可截图（注意当前 DPI 缩放问题需截图验证）。
+- 不要提交 `vendor/ffmpeg/bin/*.exe` / `dist/`（已在 `.gitignore`）；`app-shot.png` 等临时文件勿留仓库。
+- 设计基准：`design/previews/`（高保真 10 张）、`design/wireframes/`（线框 13 张）、`docs/PRD.md`、`docs/DESIGN.md`。
+
+
 ## 当前进度概览
 
 - [x] 设计交付：高保真 10 张（`design/previews/`）、低保真 13 张（`design/wireframes/previews/`）、PRD / DESIGN / README
 - [x] 工程骨架：Rust 2024 workspace（core / i18n / engine / app）、字体与极光背景内嵌
 - [x] 核心可运行链路：文件夹浏览、图片查看、音频播放与 Now Playing、FFmpeg 视频播放、沉浸/最大化、搜索/排序/历史、设置/命令面板、持久化
-- [~] V1 验收仍有缺口：视频与图片高级控件、实况网格悬停预览、完整国际化、媒体键、打包实测
+- [~] V1 验收仍有缺口：**高 DPI 布局错位（P0）**、完整国际化、视频 PiP/代理转码、SMTC、文件夹树、滚动恢复、性能实测
 - 自动化测试：`cargo test --workspace --offline`（core 4、engine 5，含真实 FFmpeg 样片测试）
 
 ---
@@ -25,8 +116,8 @@
 - [x] FFmpeg sidecar 下载到 `vendor/ffmpeg/bin/`（ffmpeg.exe / ffprobe.exe）
 - [x] `scripts/fetch-ffmpeg.ps1` 可重新下载 sidecar
 - [x] GitHub 100 MB 限制处理：exe 本地保留、`.gitignore` 忽略，许可与 README 入库
-- [ ] `scripts/package.ps1` 实测（release 构建 + zip 打包 + 干净机器运行验证）
-- [ ] 单实例（重复启动前置已有窗口）
+- [x] `scripts/package.ps1` 实测（release 构建 + zip 打包，包内 exe 启动冒烟通过）
+- [x] 单实例（Windows 命名互斥量；重复启动时尝试前置已有窗口）
 - [ ] 设置/缓存 LRU 上限和容量控制（当前只支持手动清理缓存）
 - [ ] Windows 高对比模式 / 减少动效 / 完整无障碍走查
 
@@ -162,8 +253,8 @@
 - [x] 播放结束停在最后一帧 + 中央重播按钮（从 0 重播）
 - [x] 自动播放下一个视频（默认关，设置项并持久化）
 - [ ] HEVC/不兼容编码自动代理转码与缓存
-- [ ] 视频信息面板补充编码/帧率/码率/音轨
-- [~] 键盘 J/L 快退快进、M 静音、`[`/`]` 倍速已完成；`,`/`.` 逐帧、P 画中画待做
+- [x] 视频信息面板补充编码/帧率/码率/音轨编码（ffprobe）
+- [~] 键盘 J/L、,/.、M、[ ] 已完成；P 画中画待做
 - [ ] 视频播放错误态（原因 + 系统播放器 + 重试）
 
 ---
@@ -268,7 +359,7 @@
 
 - [x] `scripts/fetch-ffmpeg.ps1`
 - [x] `scripts/package.ps1`（release 构建 + 复制 exe/ffmpeg/ffprobe/许可/README + zip）
-- [ ] 运行 `scripts/package.ps1` 生成并验证 `dist/x-media-windows-x64.zip`
+- [x] 运行 `scripts/package.ps1` 生成 `dist/x-media-windows-x64.zip`（86 MB）并验证包内程序可启动
 - [ ] 应用图标 / 版本资源 / 文件关联（按需）
 - [ ] Inno Setup 安装包（如需）
 - [ ] FFmpeg 许可与源码获取说明最终核对
