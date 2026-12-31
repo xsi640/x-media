@@ -33,6 +33,16 @@ pub struct PersistedState {
     pub locale: Option<String>,
     #[serde(default)]
     pub slideshow_secs: Option<u64>,
+    #[serde(default)]
+    pub restore_session: Option<bool>,
+    #[serde(default)]
+    pub play_mode: Option<String>,
+    #[serde(default)]
+    pub volume: Option<f32>,
+    #[serde(default)]
+    pub autoplay_next_video: Option<bool>,
+    #[serde(default)]
+    pub hover_live_preview: Option<bool>,
 }
 
 fn settings_path() -> PathBuf {

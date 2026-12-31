@@ -353,6 +353,114 @@ fn extract_video_thumbnail(src: &Path, dest: &Path, max: u32) -> bool {
     false
 }
 
+#[cfg(windows)]
+fn decode_wic(src: &Path) -> Option<image::RgbaImage> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows::core::PCWSTR;
+    use windows::Win32::Foundation::GENERIC_READ;
+    use windows::Win32::Graphics::Imaging::*;
+    use windows::Win32::System::Com::*;
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let factory: IWICImagingFactory =
+            CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).ok()?;
+        let wide: Vec<u16> = src.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+        let decoder = factory
+            .CreateDecoderFromFilename(
+                PCWSTR(wide.as_ptr()),
+                None,
+                GENERIC_READ,
+                WICDecodeMetadataCacheOnLoad,
+            )
+            .ok()?;
+        let frame = decoder.GetFrame(0).ok()?;
+        let mut width = 0u32;
+        let mut height = 0u32;
+        frame.GetSize(&mut width, &mut height).ok()?;
+        if width == 0 || height == 0 {
+            return None;
+        }
+        let converter = factory.CreateFormatConverter().ok()?;
+        converter
+            .Initialize(
+                &frame,
+                &GUID_WICPixelFormat32bppRGBA,
+                WICBitmapDitherTypeNone,
+                None,
+                0.0,
+                WICBitmapPaletteTypeCustom,
+            )
+            .ok()?;
+        let stride = width * 4;
+        let mut buffer = vec![0u8; (stride as usize) * (height as usize)];
+        let rect = WICRect {
+            X: 0,
+            Y: 0,
+            Width: width as i32,
+            Height: height as i32,
+        };
+        converter.CopyPixels(&rect, stride, &mut buffer).ok()?;
+        image::RgbaImage::from_raw(width, height, buffer)
+    }
+}
+
+#[cfg(not(windows))]
+fn decode_wic(_src: &Path) -> Option<image::RgbaImage> {
+    None
+}
+
+/// Decode an image through the image crate first, then Windows WIC for
+/// formats such as HEIC/HEIF (when the Windows codec is installed).
+pub fn decode_image(src: &Path) -> Option<image::RgbaImage> {
+    if let Ok(image) = image::open(src) {
+        return Some(image.to_rgba8());
+    }
+    decode_wic(src)
+}
+
+/// Image dimensions using the image crate first, falling back to WIC decode.
+pub fn image_dimensions(src: &Path) -> Option<(u32, u32)> {
+    if let Ok((width, height)) = image::image_dimensions(src) {
+        if width > 0 && height > 0 {
+            return Some((width, height));
+        }
+    }
+    decode_image(src).map(|image| (image.width(), image.height()))
+}
+
+/// Return a path GPUI can render: HEIC/HEIF are converted once to a cached
+/// JPEG; other formats are returned directly.
+pub fn viewer_image_path(src: &Path, cache_dir: &Path) -> PathBuf {
+    let ext = ext_lower(src);
+    if !matches!(ext.as_str(), "heic" | "heif") {
+        return src.to_path_buf();
+    }
+    let dir = cache_dir.join("viewer");
+    if fs::create_dir_all(&dir).is_err() {
+        return src.to_path_buf();
+    }
+    let dest = dir.join(format!("{}.jpg", cache_key(src, 4096)));
+    if fs::metadata(&dest).map(|meta| meta.len() > 0).unwrap_or(false) {
+        return dest;
+    }
+    if let Some(rgba) = decode_image(src) {
+        let max_side = 4096u32;
+        let dyn_img = if rgba.width() > max_side || rgba.height() > max_side {
+            image::DynamicImage::ImageRgba8(rgba).thumbnail(max_side, max_side)
+        } else {
+            image::DynamicImage::ImageRgba8(rgba)
+        };
+        let tmp = dir.join(format!("{}.tmp.jpg", cache_key(src, 4096)));
+        if dyn_img.save(&tmp).is_ok() {
+            let _ = fs::rename(&tmp, &dest);
+            if dest.is_file() {
+                return dest;
+            }
+        }
+    }
+    src.to_path_buf()
+}
+
 /// Generate or reuse a cached JPEG thumbnail. Returns `None` when the format
 /// cannot be decoded (e.g. HEIC without WIC/libheif, or video without ffmpeg).
 pub fn ensure_thumbnail(src: &Path, cache_dir: &Path, kind: MediaKind, max: u32) -> Option<PathBuf> {
@@ -364,12 +472,12 @@ pub fn ensure_thumbnail(src: &Path, cache_dir: &Path, kind: MediaKind, max: u32)
     }
     let tmp = thumbs.join(format!("{}.tmp.jpg", cache_key(src, max)));
     let ok = match kind {
-        MediaKind::Image => match image::open(src) {
-            Ok(img) => {
-                let thumb = img.thumbnail(max, max).to_rgb8();
+        MediaKind::Image => match decode_image(src) {
+            Some(img) => {
+                let thumb = image::DynamicImage::ImageRgba8(img).thumbnail(max, max).to_rgb8();
                 thumb.save(&tmp).is_ok()
             }
-            Err(_) => false,
+            None => false,
         },
         MediaKind::Video => extract_video_thumbnail(src, &tmp, max),
         MediaKind::Audio => false,
@@ -790,7 +898,7 @@ pub fn rotated_image_path(src: &Path, quarter_turns: u8, cache_dir: &Path) -> Op
     if dest.is_file() {
         return Some(dest);
     }
-    let image = image::open(src).ok()?;
+    let image = image::DynamicImage::ImageRgba8(decode_image(src)?);
     let rotated = match turns {
         1 => image::imageops::rotate90(&image),
         2 => image::imageops::rotate180(&image),
@@ -952,7 +1060,7 @@ mod video_tests {
         assert_eq!(meta.height, Some(180));
         assert!(meta.duration_ms.unwrap_or(0) >= 800);
         assert!(ensure_thumbnail(&clip, &dir, MediaKind::Video, 160).is_some());
-        let playback = VideoPlayback::start(&clip, 320, 0.0, 24.0).unwrap();
+        let playback = VideoPlayback::start(&clip, 320, 0.0, 24.0, 1.0).unwrap();
         assert_eq!(playback.width(), 320);
         assert!(playback.height() >= 180);
         let mut got_frame = false;
@@ -967,6 +1075,26 @@ mod video_tests {
         if let Some(frame) = playback.latest_frame() {
             assert_eq!(frame.len(), (playback.width() * playback.height() * 4) as usize);
         }
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+
+#[cfg(test)]
+mod wic_tests {
+    use super::*;
+
+    #[test]
+    fn decodes_png_through_platform_pipeline() {
+        let dir = std::env::temp_dir().join("x-media-engine-wic-test");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let src = dir.join("sample.png");
+        image::RgbaImage::from_pixel(8, 6, image::Rgba([10, 20, 30, 255]))
+            .save(&src)
+            .unwrap();
+        let decoded = decode_image(&src).unwrap();
+        assert_eq!((decoded.width(), decoded.height()), (8, 6));
         let _ = fs::remove_dir_all(&dir);
     }
 }

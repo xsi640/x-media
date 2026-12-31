@@ -30,6 +30,7 @@ impl VideoPlayback {
         max_width: u32,
         start_secs: f32,
         fps: f32,
+        speed: f32,
     ) -> Result<Self, String> {
         let ffmpeg = find_ffmpeg().ok_or_else(|| "FFmpeg sidecar not found".to_string())?;
         let meta = probe_video_meta(src);
@@ -38,13 +39,15 @@ impl VideoPlayback {
         let scale_w = (src_w.min(max_width.max(160)) & !1).max(2);
         let scale_h = (((src_h as f32 * scale_w as f32 / src_w as f32).round() as u32) & !1).max(2);
         let fps = fps.clamp(1.0, 60.0);
+        let speed = speed.clamp(0.25, 4.0);
         let frame_size = (scale_w as usize) * (scale_h as usize) * 4;
 
         let mut cmd = command_no_window(&ffmpeg.to_string_lossy());
         if start_secs > 0.05 {
             cmd.arg("-ss").arg(format!("{start_secs:.3}"));
         }
-        cmd.arg("-re")
+        cmd.arg("-readrate")
+            .arg(format!("{speed:.2}"))
             .arg("-i")
             .arg(src)
             .arg("-an")

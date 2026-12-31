@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, mpsc::{self, Receiver, Sender}};
 use std::time::{Duration, Instant};
 
 use gpui::{
-    ClipboardItem, Context, Div, ElementId, FocusHandle, KeyDownEvent, MouseButton,
+    ClickEvent, ClipboardItem, Context, Div, ElementId, FocusHandle, KeyDownEvent, MouseButton,
     MouseDownEvent, MouseMoveEvent, ObjectFit, PathPromptOptions, ExternalPaths, Render,
     RenderImage, Stateful, Subscription, Window, WindowBounds, WindowControlArea, div, img,
     linear_color_stop, linear_gradient, prelude::*, px,
@@ -120,10 +120,17 @@ fn spawn_thumb_workers(cache_dir: PathBuf) -> (Sender<ThumbJob>, Receiver<ThumbR
                 };
                 let Ok(job) = job else { break };
                 let (thumb, meta) = match job.kind {
-                    MediaKind::Image => (
-                        x_media_engine::ensure_thumbnail(&job.path, &cache_dir, job.kind, 480),
-                        x_media_engine::MediaMeta::default(),
-                    ),
+                    MediaKind::Image => {
+                        let thumb =
+                            x_media_engine::ensure_thumbnail(&job.path, &cache_dir, job.kind, 480);
+                        let dims = x_media_engine::image_dimensions(&job.path);
+                        let meta = x_media_engine::MediaMeta {
+                            width: dims.map(|d| d.0),
+                            height: dims.map(|d| d.1),
+                            ..Default::default()
+                        };
+                        (thumb, meta)
+                    }
                     MediaKind::Video => {
                         let thumb = x_media_engine::ensure_thumbnail(&job.path, &cache_dir, job.kind, 480);
                         let meta = x_media_engine::probe_video_meta(&job.path);
@@ -160,6 +167,53 @@ struct ContextMenuState {
     index: usize,
     x: f32,
     y: f32,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PlayMode {
+    Sequence,
+    RepeatAll,
+    RepeatOne,
+    Shuffle,
+}
+
+impl PlayMode {
+    fn next(self) -> Self {
+        match self {
+            PlayMode::Sequence => PlayMode::RepeatAll,
+            PlayMode::RepeatAll => PlayMode::RepeatOne,
+            PlayMode::RepeatOne => PlayMode::Shuffle,
+            PlayMode::Shuffle => PlayMode::Sequence,
+        }
+    }
+    fn as_str(self) -> &'static str {
+        match self {
+            PlayMode::Sequence => "sequence",
+            PlayMode::RepeatAll => "repeat_all",
+            PlayMode::RepeatOne => "repeat_one",
+            PlayMode::Shuffle => "shuffle",
+        }
+    }
+    fn from_str(value: Option<&str>) -> Self {
+        match value {
+            Some("repeat_all") => PlayMode::RepeatAll,
+            Some("repeat_one") => PlayMode::RepeatOne,
+            Some("shuffle") => PlayMode::Shuffle,
+            _ => PlayMode::Sequence,
+        }
+    }
+    fn label(self, zh: bool) -> &'static str {
+        match (self, zh) {
+            (PlayMode::Sequence, true) => "顺序",
+            (PlayMode::Sequence, false) => "Sequence",
+            (PlayMode::RepeatAll, true) => "列表循环",
+            (PlayMode::RepeatAll, false) => "Repeat all",
+            (PlayMode::RepeatOne, true) => "单曲循环",
+            (PlayMode::RepeatOne, false) => "Repeat one",
+            (PlayMode::Shuffle, true) => "随机",
+            (PlayMode::Shuffle, false) => "Shuffle",
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -204,6 +258,7 @@ pub struct XMediaApp {
     viewer_pan: (f32, f32),
     viewer_drag_last: Option<(f32, f32)>,
     viewer_exif: x_media_engine::ExifMeta,
+    viewer_source: Option<PathBuf>,
     viewer_rotation: u8,
     viewer_rotated_path: Option<(PathBuf, u8, PathBuf)>,
     info_open: bool,
@@ -211,6 +266,8 @@ pub struct XMediaApp {
     slideshow_paused: bool,
     last_slide: Instant,
     focused_item: Option<PathBuf>,
+    hovered_tile: Option<usize>,
+    restore_session: bool,
     context_menu: Option<ContextMenuState>,
     settings_open: bool,
     settings_status: Option<String>,
@@ -227,6 +284,16 @@ pub struct XMediaApp {
     video_position: f32,
     video_duration: f32,
     video_error: Option<String>,
+    video_controls_visible: bool,
+    video_just_finished: bool,
+    video_speed: f32,
+    live_hover_started: Option<Instant>,
+    autoplay_next_video: bool,
+    hover_live_preview: bool,
+    play_mode: PlayMode,
+    volume: f32,
+    muted: bool,
+    np_handled_finished: bool,
     audio: x_media_engine::AudioHost,
     now_playing: Option<usize>,
     np_maximized: bool,
@@ -268,6 +335,10 @@ impl XMediaApp {
         let stored_info_open = stored.info_open;
         let stored_locale = stored.locale.clone();
         let stored_slideshow_secs = stored.slideshow_secs.unwrap_or(5).clamp(3, 8);
+        let play_mode = PlayMode::from_str(stored.play_mode.as_deref());
+        let volume = stored.volume.unwrap_or(0.8).clamp(0.0, 1.0);
+        let autoplay_next_video = stored.autoplay_next_video.unwrap_or(false);
+        let hover_live_preview = stored.hover_live_preview.unwrap_or(true);
         let locale = match stored_locale.as_deref() {
             Some("en") => Locale::EnUs,
             Some("zh") => Locale::ZhCn,
@@ -298,6 +369,7 @@ impl XMediaApp {
             viewer_pan: (0.0, 0.0),
             viewer_drag_last: None,
             viewer_exif: x_media_engine::ExifMeta::default(),
+            viewer_source: None,
             viewer_rotation: 0,
             viewer_rotated_path: None,
             info_open: false,
@@ -305,6 +377,8 @@ impl XMediaApp {
             slideshow_paused: false,
             last_slide: Instant::now(),
             focused_item: None,
+            hovered_tile: None,
+            restore_session: stored.restore_session.unwrap_or(true),
             context_menu: None,
             settings_open: false,
             settings_status: None,
@@ -321,6 +395,16 @@ impl XMediaApp {
             video_position: 0.0,
             video_duration: 0.0,
             video_error: None,
+            video_controls_visible: true,
+            video_just_finished: false,
+            video_speed: 1.0,
+            live_hover_started: None,
+            autoplay_next_video,
+            hover_live_preview,
+            play_mode,
+            volume,
+            muted: false,
+            np_handled_finished: false,
             audio: x_media_engine::AudioHost::new(),
             now_playing: None,
             np_maximized: false,
@@ -350,6 +434,7 @@ impl XMediaApp {
             }
         });
         app._subscriptions.push(bounds_subscription);
+        app.audio.set_volume(app.volume);
         app.info_open = stored_info_open;
 
         if let Some(path) = initial.filter(|path| path.is_dir()) {
@@ -378,8 +463,25 @@ impl XMediaApp {
                     }
                     if app.poll_audio() {
                         changed = true;
+                        if app.np_state.finished && !app.np_handled_finished && app.now_playing.is_some() {
+                            app.np_handled_finished = true;
+                            app.advance_audio_after_end(cx);
+                            changed = true;
+                        } else if !app.np_state.finished {
+                            app.np_handled_finished = false;
+                        }
                     }
                     if app.poll_video() {
+                        changed = true;
+                    }
+                    if app.video_just_finished {
+                        app.video_just_finished = false;
+                        if app.autoplay_next_video {
+                            app.advance_video_after_end(cx);
+                        }
+                        changed = true;
+                    }
+                    if app.poll_live_hover() {
                         changed = true;
                     }
                     if app.bounds_dirty
@@ -458,6 +560,7 @@ impl XMediaApp {
                 self.audio.stop();
                 self.stop_video();
                 self.focused_item = None;
+                self.hovered_tile = None;
                 self.context_menu = None;
                 self.error = None;
                 self.generation += 1;
@@ -705,15 +808,19 @@ impl XMediaApp {
         if item.kind != MediaKind::Image {
             return;
         }
+        let source = self
+            .viewer_source
+            .clone()
+            .unwrap_or_else(|| item.path.clone());
         self.viewer_rotation = ((self.viewer_rotation as i32 + delta).rem_euclid(4)) as u8;
         if self.viewer_rotation == 0 {
             self.viewer_rotated_path = None;
         } else if let Some(path) = x_media_engine::rotated_image_path(
-            &item.path,
+            &source,
             self.viewer_rotation,
             &x_media_engine::cache_root(),
         ) {
-            self.viewer_rotated_path = Some((item.path.clone(), self.viewer_rotation, path));
+            self.viewer_rotated_path = Some((source, self.viewer_rotation, path));
         }
         cx.notify();
     }
@@ -775,6 +882,10 @@ impl XMediaApp {
         self.video_position = 0.0;
         self.video_duration = 0.0;
         self.video_error = None;
+        self.video_controls_visible = true;
+        self.video_just_finished = false;
+        self.video_speed = 1.0;
+        self.live_hover_started = None;
     }
 
     fn start_video_playback(&mut self, path: PathBuf, start_secs: f32) {
@@ -784,7 +895,10 @@ impl XMediaApp {
         self.video_position = start_secs;
         self.video_playing = false;
         self.video_error = None;
-        match x_media_engine::VideoPlayback::start(&path, 960, start_secs, 24.0) {
+        self.video_controls_visible = true;
+        self.video_just_finished = false;
+        self.last_activity = Instant::now();
+        match x_media_engine::VideoPlayback::start(&path, 960, start_secs, 24.0, self.video_speed) {
             Ok(playback) => {
                 self.video_duration = playback
                     .duration_ms()
@@ -793,9 +907,13 @@ impl XMediaApp {
                     / 1000.0;
                 self.video_playback = Some(playback);
                 self.video_playing = true;
-                self.audio.play(path);
-                if start_secs > 0.05 {
-                    self.audio.seek(start_secs as f64);
+                if self.video_speed == 1.0 {
+                    self.audio.play(path);
+                    if start_secs > 0.05 {
+                        self.audio.seek(start_secs as f64);
+                    }
+                } else {
+                    self.audio.stop();
                 }
             }
             Err(err) => {
@@ -804,7 +922,34 @@ impl XMediaApp {
         }
     }
 
+    fn cycle_video_speed(&mut self, cx: &mut Context<Self>) {
+        self.video_speed = match self.video_speed {
+            s if s < 0.75 => 1.0,
+            s if s < 1.25 => 1.5,
+            s if s < 1.75 => 2.0,
+            _ => 0.5,
+        };
+        if let Some(index) = self.viewer {
+            if let Some(item) = self.listing.items.get(index) {
+                if item.kind == MediaKind::Video && self.video_playing {
+                    let position = self
+                        .video_playback
+                        .as_ref()
+                        .map(|playback| playback.position_secs())
+                        .unwrap_or(self.video_position);
+                    let path = item.path.clone();
+                    self.start_video_playback(path, position);
+                }
+            }
+        }
+        self.video_controls_visible = true;
+        self.last_activity = Instant::now();
+        cx.notify();
+    }
+
     fn toggle_video_pause(&mut self, cx: &mut Context<Self>) {
+        self.video_controls_visible = true;
+        self.last_activity = Instant::now();
         let Some(index) = self.viewer else { return };
         let Some(item) = self.listing.items.get(index) else { return };
         if item.kind != MediaKind::Video {
@@ -822,9 +967,33 @@ impl XMediaApp {
             self.video_playing = false;
             self.audio.stop();
         } else if self.video_error.is_none() || self.video_frame_image.is_some() {
-            let resume = self.video_position.max(0.0);
+            let at_end = self.video_duration > 0.0
+                && self.video_position >= self.video_duration - 0.2;
+            let resume = if at_end {
+                0.0
+            } else {
+                self.video_position.max(0.0)
+            };
             self.start_video_playback(path, resume);
         }
+        cx.notify();
+    }
+
+    fn toggle_live_playback(&mut self, cx: &mut Context<Self>) {
+        let Some(index) = self.viewer else { return };
+        let Some(item) = self.listing.items.get(index) else { return };
+        if !item.live {
+            return;
+        }
+        let Some(video_path) = item.live_video.clone() else { return };
+        if self.video_playback.is_some() && self.video_playing {
+            self.stop_video();
+            self.audio.stop();
+            cx.notify();
+            return;
+        }
+        self.video_duration = item.duration_ms.unwrap_or(0) as f32 / 1000.0;
+        self.start_video_playback(video_path, 0.0);
         cx.notify();
     }
 
@@ -855,6 +1024,7 @@ impl XMediaApp {
         let error = playback.error();
         if finished {
             self.video_playing = false;
+            self.video_just_finished = true;
             if let Some(err) = error {
                 self.video_error = Some(err);
             }
@@ -941,9 +1111,118 @@ impl XMediaApp {
         self.viewer_maximized = false;
         self.slideshow = false;
         self.now_playing = Some(index);
+        self.np_handled_finished = false;
         self.audio.play(item.path.clone());
         self.np_state = x_media_engine::PlaybackState::default();
         window.focus(&self.focus, cx);
+        cx.notify();
+    }
+
+    fn start_audio_index(&mut self, index: usize, cx: &mut Context<Self>) {
+        let Some(item) = self.listing.items.get(index) else { return };
+        if item.kind != MediaKind::Audio {
+            return;
+        }
+        self.context_menu = None;
+        self.viewer = None;
+        self.viewer_maximized = false;
+        self.slideshow = false;
+        self.now_playing = Some(index);
+        self.np_handled_finished = false;
+        self.audio.play(item.path.clone());
+        self.np_state = x_media_engine::PlaybackState::default();
+        cx.notify();
+    }
+
+    fn advance_audio_after_end(&mut self, cx: &mut Context<Self>) {
+        let Some(current) = self.now_playing else { return };
+        let seq = self.audio_sequence();
+        if seq.is_empty() {
+            return;
+        }
+        let next_index = match self.play_mode {
+            PlayMode::RepeatOne => current,
+            PlayMode::Sequence => {
+                let pos = seq.iter().position(|&idx| idx == current).unwrap_or(0);
+                if pos + 1 < seq.len() {
+                    seq[pos + 1]
+                } else {
+                    self.np_state.playing = false;
+                    cx.notify();
+                    return;
+                }
+            }
+            PlayMode::RepeatAll => {
+                let pos = seq.iter().position(|&idx| idx == current).unwrap_or(0);
+                seq[(pos + 1) % seq.len()]
+            }
+            PlayMode::Shuffle => {
+                if seq.len() == 1 {
+                    seq[0]
+                } else {
+                    let nanos = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.subsec_nanos() as usize)
+                        .unwrap_or(0);
+                    let mut candidate = nanos % seq.len();
+                    if seq[candidate] == current {
+                        candidate = (candidate + 1) % seq.len();
+                    }
+                    seq[candidate]
+                }
+            }
+        };
+        self.start_audio_index(next_index, cx);
+    }
+
+    fn effective_volume(&self) -> f32 {
+        if self.muted { 0.0 } else { self.volume }
+    }
+
+    fn change_volume(&mut self, delta: f32, cx: &mut Context<Self>) {
+        self.volume = (self.volume + delta).clamp(0.0, 1.0);
+        if self.volume > 0.0 {
+            self.muted = false;
+        }
+        self.audio.set_volume(self.effective_volume());
+        self.save_settings();
+        cx.notify();
+    }
+
+    fn toggle_mute(&mut self, cx: &mut Context<Self>) {
+        self.muted = !self.muted;
+        self.audio.set_volume(self.effective_volume());
+        cx.notify();
+    }
+
+    fn cycle_play_mode(&mut self, cx: &mut Context<Self>) {
+        self.play_mode = self.play_mode.next();
+        self.save_settings();
+        cx.notify();
+    }
+
+    fn seek_video_to(&mut self, seconds: f32, cx: &mut Context<Self>) {
+        let Some(index) = self.viewer else { return };
+        let Some(item) = self.listing.items.get(index) else { return };
+        if item.kind != MediaKind::Video {
+            return;
+        }
+        let path = item.path.clone();
+        let duration = self.video_duration.max(0.0);
+        let target = if duration > 0.0 {
+            seconds.clamp(0.0, duration)
+        } else {
+            seconds.max(0.0)
+        };
+        self.video_position = target;
+        let was_playing = self.video_playing;
+        self.video_playback = None;
+        if was_playing {
+            self.start_video_playback(path, target);
+        } else {
+            self.audio.stop();
+        }
+        self.np_handled_finished = false;
         cx.notify();
     }
 
@@ -1156,6 +1435,11 @@ impl XMediaApp {
                 Locale::EnUs => "en".to_string(),
             }),
             slideshow_secs: Some(self.slideshow_secs),
+            restore_session: Some(self.restore_session),
+            play_mode: Some(self.play_mode.as_str().to_string()),
+            volume: Some(self.volume),
+            autoplay_next_video: Some(self.autoplay_next_video),
+            hover_live_preview: Some(self.hover_live_preview),
         }
     }
 
@@ -1171,19 +1455,35 @@ impl XMediaApp {
     }
 
     fn poll_hud(&mut self) -> bool {
+        let mut changed = false;
         let chrome_hidden = self.immersive || self.viewer_maximized || self.np_maximized;
         if chrome_hidden && self.hud_visible && self.last_activity.elapsed() >= HUD_IDLE {
             self.hud_visible = false;
-            true
-        } else {
-            false
+            changed = true;
         }
+        if self.viewer.is_some()
+            && self.video_playing
+            && self.video_controls_visible
+            && self.last_activity.elapsed() >= HUD_IDLE
+        {
+            self.video_controls_visible = false;
+            changed = true;
+        }
+        changed
     }
 
     fn touch_activity(&mut self, cx: &mut Context<Self>) {
         self.last_activity = Instant::now();
-        if !self.hud_visible && (self.immersive || self.viewer_maximized) {
+        let mut changed = false;
+        if !self.hud_visible && (self.immersive || self.viewer_maximized || self.np_maximized) {
             self.hud_visible = true;
+            changed = true;
+        }
+        if !self.video_controls_visible && self.viewer.is_some() && self.video_playing {
+            self.video_controls_visible = true;
+            changed = true;
+        }
+        if changed {
             cx.notify();
         }
     }
@@ -1259,6 +1559,7 @@ impl XMediaApp {
         self.viewer_drag_last = None;
         self.viewer_rotation = 0;
         self.viewer_rotated_path = None;
+        self.viewer_source = None;
         self.slideshow = false;
         self.slideshow_paused = false;
         if was_maximized && !self.immersive {
@@ -1392,6 +1693,11 @@ impl XMediaApp {
     }
 
     fn open_item(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_viewer_inner(index, cx);
+        window.focus(&self.focus, cx);
+    }
+
+    fn open_viewer_inner(&mut self, index: usize, cx: &mut Context<Self>) {
         let Some(item) = self.listing.items.get(index) else { return };
         let item_kind = item.kind;
         let item_path = item.path.clone();
@@ -1413,6 +1719,14 @@ impl XMediaApp {
             };
             self.viewer_rotation = 0;
             self.viewer_rotated_path = None;
+            self.viewer_source = if item_kind == MediaKind::Image {
+                Some(x_media_engine::viewer_image_path(
+                    &item_path,
+                    &x_media_engine::cache_root(),
+                ))
+            } else {
+                None
+            };
             self.video_duration = item_duration.unwrap_or(0) as f32 / 1000.0;
             if item_kind == MediaKind::Video {
                 self.start_video_playback(item_path, 0.0);
@@ -1421,9 +1735,71 @@ impl XMediaApp {
             self.slideshow_paused = false;
             self.last_slide = Instant::now();
             self.hud_visible = true;
+            self.video_controls_visible = true;
             self.last_activity = Instant::now();
-            window.focus(&self.focus, cx);
             cx.notify();
+        }
+    }
+
+    fn advance_video_after_end(&mut self, cx: &mut Context<Self>) {
+        let Some(current) = self.viewer else { return };
+        let seq = self
+            .listing
+            .visible_indices(Filter::Video, "", self.sort, self.sort_desc);
+        if let Some(position) = seq.iter().position(|&idx| idx == current) {
+            if let Some(&next) = seq.get(position + 1) {
+                self.open_viewer_inner(next, cx);
+            }
+        }
+    }
+
+    fn toggle_autoplay_next_video(&mut self, cx: &mut Context<Self>) {
+        self.autoplay_next_video = !self.autoplay_next_video;
+        self.save_settings();
+        cx.notify();
+    }
+
+    fn toggle_hover_live_preview(&mut self, cx: &mut Context<Self>) {
+        self.hover_live_preview = !self.hover_live_preview;
+        if !self.hover_live_preview && self.viewer.is_none() && self.video_playback.is_some() {
+            self.stop_video();
+        }
+        self.save_settings();
+        cx.notify();
+    }
+
+    fn poll_live_hover(&mut self) -> bool {
+        if !self.hover_live_preview
+            || self.viewer.is_some()
+            || self.now_playing.is_some()
+            || self.video_playback.is_some()
+        {
+            return false;
+        }
+        let Some(hover) = self.hovered_tile else { return false };
+        let Some(started) = self.live_hover_started else { return false };
+        if started.elapsed() < Duration::from_millis(400) {
+            return false;
+        }
+        let Some(item) = self.listing.items.get(hover) else { return false };
+        if !item.live {
+            return false;
+        }
+        let Some(video) = item.live_video.clone() else { return false };
+        match x_media_engine::VideoPlayback::start(&video, 480, 0.0, 24.0, 1.0) {
+            Ok(playback) => {
+                self.video_playback = Some(playback);
+                self.video_frame_seq = 0;
+                self.video_frame_image = None;
+                self.video_playing = true;
+                self.video_error = None;
+                self.live_hover_started = Some(Instant::now());
+                true
+            }
+            Err(_) => {
+                self.live_hover_started = None;
+                false
+            }
         }
     }
 
@@ -1440,14 +1816,22 @@ impl XMediaApp {
         let position = indices.iter().position(|&idx| idx == current).unwrap_or(0) as isize;
         let next = (position + delta).rem_euclid(indices.len() as isize) as usize;
         self.viewer = Some(indices[next]);
+        self.video_controls_visible = true;
+        self.last_activity = Instant::now();
         self.viewer_zoom = 1.0;
         self.viewer_pan = (0.0, 0.0);
         self.viewer_rotation = 0;
         self.viewer_rotated_path = None;
+        self.viewer_source = None;
         if let Some(next_item) = self.listing.items.get(indices[next]) {
             if next_item.kind == MediaKind::Video {
                 self.video_duration = next_item.duration_ms.unwrap_or(0) as f32 / 1000.0;
                 self.start_video_playback(next_item.path.clone(), 0.0);
+            } else if next_item.kind == MediaKind::Image {
+                self.viewer_source = Some(x_media_engine::viewer_image_path(
+                    &next_item.path,
+                    &x_media_engine::cache_root(),
+                ));
             }
         }
         self.viewer_exif = self
@@ -1760,6 +2144,16 @@ impl XMediaApp {
                 }
                 "s" => self.toggle_slideshow(cx),
                 "r" => self.rotate_viewer(if modifiers.shift { -1 } else { 1 }, cx),
+                "j" | "J" => {
+                    let target = self.video_position - 5.0;
+                    self.seek_video_to(target, cx);
+                }
+                "l" | "L" => {
+                    let target = self.video_position + 5.0;
+                    self.seek_video_to(target, cx);
+                }
+                "m" | "M" => self.toggle_mute(cx),
+                "[" | "]" => self.cycle_video_speed(cx),
                 "+" | "=" => self.viewer_zoom_by(1.25, cx),
                 "-" => self.viewer_zoom_by(0.8, cx),
                 "0" => {
@@ -1792,9 +2186,7 @@ impl XMediaApp {
                                     self.open_with_system(&path, cx);
                                 }
                             } else if item.live {
-                                if let Some(path) = item.live_video.clone() {
-                                    self.open_with_system(&path, cx);
-                                }
+                                self.toggle_live_playback(cx);
                             }
                         }
                     }
@@ -2695,6 +3087,124 @@ impl XMediaApp {
             tile = tile.on_click(cx.listener(move |app, _, window, cx| {
                 app.open_audio(index, window, cx)
             }));
+        }
+        tile = tile
+            .on_mouse_move(cx.listener(move |app, _, _, cx| {
+                if app.hovered_tile != Some(index) {
+                    app.hovered_tile = Some(index);
+                    app.live_hover_started = None;
+                    if app.viewer.is_none() && app.video_playback.is_some() {
+                        app.stop_video();
+                    }
+                    let is_live = app
+                        .listing
+                        .items
+                        .get(index)
+                        .map(|item| item.live && item.live_video.is_some())
+                        .unwrap_or(false);
+                    if is_live
+                        && app.hover_live_preview
+                        && app.viewer.is_none()
+                        && app.now_playing.is_none()
+                    {
+                        app.live_hover_started = Some(Instant::now());
+                    }
+                    cx.notify();
+                }
+            }))
+            .on_mouse_exit(cx.listener(move |app, _, _, cx| {
+                if app.hovered_tile == Some(index) {
+                    app.hovered_tile = None;
+                    app.live_hover_started = None;
+                    if app.viewer.is_none() && app.video_playback.is_some() {
+                        app.stop_video();
+                    }
+                    cx.notify();
+                }
+            }));
+        if item.live
+            && self.hovered_tile == Some(index)
+            && self.viewer.is_none()
+            && self.now_playing.is_none()
+        {
+            if let Some(frame) = self.video_frame_image.as_ref() {
+                tile = tile.child(
+                    img(frame.clone())
+                        .absolute()
+                        .inset_0()
+                        .size_full()
+                        .object_fit(ObjectFit::Cover),
+                );
+            }
+        }
+        if self.hovered_tile == Some(index) {
+            let hover_name = if item.kind == MediaKind::Audio {
+                item_display_title(item)
+            } else {
+                item.name.clone()
+            };
+            let hover_meta = match item.kind {
+                MediaKind::Audio => {
+                    let mut parts = Vec::new();
+                    if let Some(artist) = &item.artist {
+                        parts.push(artist.clone());
+                    }
+                    if let Some(duration) = format_duration_ms(item.duration_ms) {
+                        parts.push(duration);
+                    }
+                    if parts.is_empty() {
+                        format_bytes(item.size)
+                    } else {
+                        parts.join(" · ")
+                    }
+                }
+                MediaKind::Video => {
+                    let mut parts = Vec::new();
+                    if let Some(duration) = format_duration_ms(item.duration_ms) {
+                        parts.push(duration);
+                    }
+                    parts.push(format_bytes(item.size));
+                    parts.join(" · ")
+                }
+                MediaKind::Image => match (item.width, item.height) {
+                    (Some(w), Some(h)) => format!("{w} × {h} · {}", format_bytes(item.size)),
+                    _ => format_bytes(item.size),
+                },
+            };
+            tile = tile.child(
+                div()
+                    .absolute()
+                    .left(px(0.0))
+                    .right(px(0.0))
+                    .bottom(px(0.0))
+                    .flex()
+                    .flex_col()
+                    .gap(px(2.0))
+                    .px(px(10.0))
+                    .pt(px(14.0))
+                    .pb(px(8.0))
+                    .bg(theme::a(0x03090d, 0.78))
+                    .child(
+                        div()
+                            .text_size(px(10.0))
+                            .font(theme::sans(600.0))
+                            .text_color(theme::c(0xf5fffc))
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .child(hover_name),
+                    )
+                    .child(
+                        div()
+                            .font(theme::mono(400.0))
+                            .text_size(px(7.5))
+                            .text_color(theme::a(0xeffbf8, 0.58))
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .child(hover_meta),
+                    ),
+            );
         }
         tile = tile.on_mouse_down(
             MouseButton::Right,
@@ -3671,6 +4181,80 @@ impl XMediaApp {
         )
     }
 
+    fn setting_toggle(
+        &self,
+        id: &'static str,
+        title: String,
+        desc: String,
+        active: bool,
+        cx: &mut Context<Self>,
+        action: fn(&mut XMediaApp, &mut Context<XMediaApp>),
+    ) -> Div {
+        div()
+            .flex()
+            .items_center()
+            .justify_between()
+            .gap(px(12.0))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(4.0))
+                    .child(
+                        div()
+                            .text_size(px(10.5))
+                            .font(theme::sans(600.0))
+                            .text_color(theme::a(0xf4fffc, 0.86))
+                            .child(title),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(9.0))
+                            .text_color(theme::a(0xeffbf8, 0.45))
+                            .child(desc),
+                    ),
+            )
+            .child(
+                div()
+                    .id(id)
+                    .relative()
+                    .flex()
+                    .flex_none()
+                    .w(px(34.0))
+                    .h(px(19.0))
+                    .rounded_full()
+                    .cursor_pointer()
+                    .bg(if active {
+                        theme::a(0x6dffda, 0.35)
+                    } else {
+                        theme::a(0xffffff, 0.1)
+                    })
+                    .border_1()
+                    .border_color(if active {
+                        theme::a(0x7bffdf, 0.45)
+                    } else {
+                        theme::a(0xffffff, 0.14)
+                    })
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(move |app, _, _, cx| action(app, cx)),
+                    )
+                    .child(
+                        div()
+                            .absolute()
+                            .top(px(2.0))
+                            .left(px(if active { 17.0 } else { 2.0 }))
+                            .size(px(13.0))
+                            .rounded_full()
+                            .bg(if active {
+                                theme::c(0x8ff9e3)
+                            } else {
+                                theme::a(0xeffbf8, 0.55)
+                            }),
+                    ),
+            )
+    }
+
     fn render_settings_overlay(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         let zh = self.locale == Locale::ZhCn;
         let scrim = div()
@@ -3914,6 +4498,33 @@ impl XMediaApp {
                             .border_color(theme::a(0xffffff, 0.08))
                             .flex()
                             .flex_col()
+                            .gap(px(12.0))
+                            .child(self.setting_toggle(
+                                "settings-autoplay",
+                                if zh { "自动播放下一个视频".to_string() } else { "Auto-play next video".to_string() },
+                                if zh { "当前筛选的视频播完后自动打开下一个；默认关闭".to_string() } else { "Open the next video in the current filter after one ends; off by default".to_string() },
+                                self.autoplay_next_video,
+                                cx,
+                                XMediaApp::toggle_autoplay_next_video,
+                            ))
+                            .child(self.setting_toggle(
+                                "settings-hover-live",
+                                if zh { "悬停静音预览实况".to_string() } else { "Mute preview Live Photos on hover".to_string() },
+                                if zh { "网格悬停约 0.4 秒后静音循环播放配对片段".to_string() } else { "After ~0.4s hover, loop the paired clip muted in the grid".to_string() },
+                                self.hover_live_preview,
+                                cx,
+                                XMediaApp::toggle_hover_live_preview,
+                            )),
+                    )
+                    .child(
+                        div()
+                            .p(px(14.0))
+                            .rounded(px(14.0))
+                            .bg(theme::a(0xffffff, 0.045))
+                            .border_1()
+                            .border_color(theme::a(0xffffff, 0.08))
+                            .flex()
+                            .flex_col()
                             .gap(px(8.0))
                             .child(
                                 div()
@@ -3994,25 +4605,76 @@ impl XMediaApp {
                             .border_1()
                             .border_color(theme::a(0xffffff, 0.08))
                             .flex()
-                            .flex_col()
-                            .gap(px(5.0))
+                            .items_center()
+                            .justify_between()
+                            .gap(px(12.0))
                             .child(
                                 div()
-                                    .text_size(px(11.0))
-                                    .font(theme::sans(600.0))
-                                    .text_color(theme::a(0xf4fffc, 0.86))
-                                    .child(if zh { "会话与启动" } else { "Session" }),
+                                    .flex()
+                                    .flex_col()
+                                    .gap(px(5.0))
+                                    .child(
+                                        div()
+                                            .text_size(px(11.0))
+                                            .font(theme::sans(600.0))
+                                            .text_color(theme::a(0xf4fffc, 0.86))
+                                            .child(if zh { "恢复上次会话" } else { "Restore last session" }),
+                                    )
+                                    .child(
+                                        div()
+                                            .text_size(px(9.0))
+                                            .text_color(theme::a(0xeffbf8, 0.48))
+                                            .child(if zh {
+                                                "启动时回到上次文件夹、筛选与排序；窗口状态始终保存；不恢复播放曲目"
+                                            } else {
+                                                "Reopens the last folder, filter and sort on launch; window state is always saved; playback is never restored"
+                                            }),
+                                    ),
                             )
-                            .child(
+                            .child({
+                                let active = self.restore_session;
                                 div()
-                                    .text_size(px(9.0))
-                                    .text_color(theme::a(0xeffbf8, 0.48))
-                                    .child(if zh {
-                                        "自动保存上次文件夹、筛选、排序、信息面板与窗口状态；不恢复播放中的曲目。"
+                                    .id("settings-restore-session")
+                                    .relative()
+                                    .flex()
+                                    .flex_none()
+                                    .w(px(34.0))
+                                    .h(px(19.0))
+                                    .rounded_full()
+                                    .cursor_pointer()
+                                    .bg(if active {
+                                        theme::a(0x6dffda, 0.35)
                                     } else {
-                                        "Restores the last folder, filter, sort, info panel and window state; playback is not restored."
-                                    }),
-                            ),
+                                        theme::a(0xffffff, 0.1)
+                                    })
+                                    .border_1()
+                                    .border_color(if active {
+                                        theme::a(0x7bffdf, 0.45)
+                                    } else {
+                                        theme::a(0xffffff, 0.14)
+                                    })
+                                    .on_mouse_down(
+                                        MouseButton::Left,
+                                        cx.listener(|app, _, _, cx| {
+                                            app.restore_session = !app.restore_session;
+                                            app.save_settings();
+                                            cx.notify();
+                                        }),
+                                    )
+                                    .child(
+                                        div()
+                                            .absolute()
+                                            .top(px(2.0))
+                                            .left(px(if active { 17.0 } else { 2.0 }))
+                                            .size(px(13.0))
+                                            .rounded_full()
+                                            .bg(if active {
+                                                theme::c(0x8ff9e3)
+                                            } else {
+                                                theme::a(0xeffbf8, 0.55)
+                                            }),
+                                    )
+                            }),
                     )
                     .child(div().flex_1())
                     .child(
@@ -4372,16 +5034,26 @@ impl XMediaApp {
         let mut progress_bar = div()
             .relative()
             .w(px(420.0))
-            .h(px(5.0))
-            .rounded_full()
-            .bg(theme::a(0xffffff, 0.14));
+            .h(px(16.0))
+            .flex()
+            .items_center()
+            .child(
+                div()
+                    .absolute()
+                    .left(px(0.0))
+                    .right(px(0.0))
+                    .top(px(6.0))
+                    .h(px(4.0))
+                    .rounded_full()
+                    .bg(theme::a(0xffffff, 0.14)),
+            );
         if progress > 0.0 {
             progress_bar = progress_bar.child(
                 div()
                     .absolute()
                     .left(px(0.0))
-                    .top(px(0.0))
-                    .h(px(5.0))
+                    .top(px(6.0))
+                    .h(px(4.0))
                     .w(px(420.0 * progress))
                     .rounded_full()
                     .bg(linear_gradient(
@@ -4391,6 +5063,25 @@ impl XMediaApp {
                     )),
             );
         }
+        let mut np_seek = div().absolute().inset_0().flex();
+        for i in 0..20usize {
+            np_seek = np_seek.child(
+                div()
+                    .id(ElementId::named_usize("np-seek", i))
+                    .flex_1()
+                    .h_full()
+                    .cursor_pointer()
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(move |app, _, _, cx| {
+                            app.audio.seek(duration as f64 * (i as f64 + 0.5) / 20.0);
+                            app.np_handled_finished = false;
+                            cx.notify();
+                        }),
+                    ),
+            );
+        }
+        progress_bar = progress_bar.child(np_seek);
         info = info
             .child(
                 div()
@@ -4442,7 +5133,102 @@ impl XMediaApp {
                             .text_size(px(9.0))
                             .font(theme::mono(400.0))
                             .text_color(theme::a(0xeffbf8, 0.4))
-                            .child(format!("{} 首队列", seq.len())),
+                            .child(format!("{} 首", seq.len())),
+                    )
+                    .child(
+                        div()
+                            .id("np-mode")
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .h(px(28.0))
+                            .px(px(9.0))
+                            .rounded(px(9.0))
+                            .bg(theme::a(0xffffff, 0.055))
+                            .border_1()
+                            .border_color(theme::a(0xffffff, 0.10))
+                            .cursor_pointer()
+                            .text_size(px(8.5))
+                            .text_color(theme::a(0xf2fffc, 0.72))
+                            .hover(|s| s.bg(theme::a(0xffffff, 0.12)))
+                            .on_click(cx.listener(|app, _, _, cx| app.cycle_play_mode(cx)))
+                            .child(format!(
+                                "模式：{}",
+                                self.play_mode.label(self.locale == Locale::ZhCn)
+                            )),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(4.0))
+                            .child(
+                                div()
+                                    .id("np-vol-down")
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .size(px(26.0))
+                                    .rounded(px(8.0))
+                                    .bg(theme::a(0xffffff, 0.055))
+                                    .border_1()
+                                    .border_color(theme::a(0xffffff, 0.10))
+                                    .cursor_pointer()
+                                    .text_size(px(11.0))
+                                    .text_color(theme::a(0xf2fffc, 0.72))
+                                    .on_click(cx.listener(|app, _, _, cx| app.change_volume(-0.1, cx)))
+                                    .child("−"),
+                            )
+                            .child(
+                                div()
+                                    .w(px(38.0))
+                                    .text_size(px(8.0))
+                                    .font(theme::mono(400.0))
+                                    .text_color(theme::a(0xeffbf8, 0.52))
+                                    .child(format!(
+                                        "{}%",
+                                        (self.effective_volume() * 100.0).round() as i32
+                                    )),
+                            )
+                            .child(
+                                div()
+                                    .id("np-vol-up")
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .size(px(26.0))
+                                    .rounded(px(8.0))
+                                    .bg(theme::a(0xffffff, 0.055))
+                                    .border_1()
+                                    .border_color(theme::a(0xffffff, 0.10))
+                                    .cursor_pointer()
+                                    .text_size(px(11.0))
+                                    .text_color(theme::a(0xf2fffc, 0.72))
+                                    .on_click(cx.listener(|app, _, _, cx| app.change_volume(0.1, cx)))
+                                    .child("+"),
+                            )
+                            .child(
+                                div()
+                                    .id("np-mute")
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .h(px(26.0))
+                                    .px(px(8.0))
+                                    .rounded(px(8.0))
+                                    .bg(theme::a(0xffffff, 0.055))
+                                    .border_1()
+                                    .border_color(theme::a(0xffffff, 0.10))
+                                    .cursor_pointer()
+                                    .text_size(px(8.0))
+                                    .text_color(if self.muted {
+                                        theme::c(0xff9a8f)
+                                    } else {
+                                        theme::a(0xf2fffc, 0.66)
+                                    })
+                                    .on_click(cx.listener(|app, _, _, cx| app.toggle_mute(cx)))
+                                    .child(if self.muted { "已静音" } else { "静音" }),
+                            ),
                     ),
             );
         if let Some(error) = &self.np_state.error {
@@ -5048,6 +5834,20 @@ impl XMediaApp {
                 stage = stage.child(icons::icon(icons::VIDEO, 64.0, theme::a(0xeffbf8, 0.35)));
             }
             if has_playback {
+                stage = stage.child(
+                    div()
+                        .id("video-click-layer")
+                        .absolute()
+                        .inset_0()
+                        .cursor_pointer()
+                        .on_click(cx.listener(|app, event: &ClickEvent, window, cx| {
+                            if event.click_count() >= 2 {
+                                app.toggle_viewer_maximized(window, cx);
+                            } else {
+                                app.toggle_video_pause(cx);
+                            }
+                        })),
+                );
                 let duration = if self.video_duration > 0.0 {
                     self.video_duration
                 } else {
@@ -5062,15 +5862,25 @@ impl XMediaApp {
                 let mut bar_width = div()
                     .relative()
                     .w(px(320.0))
-                    .h(px(4.0))
-                    .rounded_full()
-                    .bg(theme::a(0xffffff, 0.16));
+                    .h(px(16.0))
+                    .flex()
+                    .items_center()
+                    .child(
+                        div()
+                            .absolute()
+                            .left(px(0.0))
+                            .right(px(0.0))
+                            .top(px(6.0))
+                            .h(px(4.0))
+                            .rounded_full()
+                            .bg(theme::a(0xffffff, 0.16)),
+                    );
                 if fraction > 0.0 {
                     bar_width = bar_width.child(
                         div()
                             .absolute()
                             .left(px(0.0))
-                            .top(px(0.0))
+                            .top(px(6.0))
                             .h(px(4.0))
                             .w(px(320.0 * fraction))
                             .rounded_full()
@@ -5081,6 +5891,23 @@ impl XMediaApp {
                             )),
                     );
                 }
+                let mut video_seek = div().absolute().inset_0().flex();
+                for i in 0..20usize {
+                    video_seek = video_seek.child(
+                        div()
+                            .id(ElementId::named_usize("video-seek", i))
+                            .flex_1()
+                            .h_full()
+                            .cursor_pointer()
+                            .on_mouse_down(
+                                MouseButton::Left,
+                                cx.listener(move |app, _, _, cx| {
+                                    app.seek_video_to(duration * (i as f32 + 0.5) / 20.0, cx);
+                                }),
+                            ),
+                    );
+                }
+                bar_width = bar_width.child(video_seek);
                 let controls = div()
                     .absolute()
                     .left(px(14.0))
@@ -5149,9 +5976,83 @@ impl XMediaApp {
                                 div()
                                     .text_size(px(9.0))
                                     .text_color(theme::a(0xeffbf8, 0.55))
-                                    .child(format!("{}  ·  Space 播放/暂停", item.name)),
+                                    .child(format!("{}  ·  Space / J L / M / [ ]", item.name)),
                             )
                             .child(div().flex_1())
+                            .child(
+                                div()
+                                    .id("video-speed")
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .h(px(24.0))
+                                    .px(px(8.0))
+                                    .rounded(px(7.0))
+                                    .bg(theme::a(0xffffff, 0.06))
+                                    .border_1()
+                                    .border_color(theme::a(0xffffff, 0.1))
+                                    .cursor_pointer()
+                                    .font(theme::mono(400.0))
+                                    .text_size(px(8.0))
+                                    .text_color(theme::a(0xf2fffc, 0.72))
+                                    .on_click(cx.listener(|app, _, _, cx| app.cycle_video_speed(cx)))
+                                    .child(format!("{:.1}×", self.video_speed)),
+                            )
+                            .child(
+                                div()
+                                    .flex()
+                                    .items_center()
+                                    .gap(px(4.0))
+                                    .child(
+                                        div()
+                                            .id("video-vol-down")
+                                            .flex()
+                                            .items_center()
+                                            .justify_center()
+                                            .size(px(24.0))
+                                            .rounded(px(7.0))
+                                            .bg(theme::a(0xffffff, 0.06))
+                                            .border_1()
+                                            .border_color(theme::a(0xffffff, 0.1))
+                                            .cursor_pointer()
+                                            .text_size(px(10.0))
+                                            .text_color(theme::a(0xf2fffc, 0.72))
+                                            .on_click(cx.listener(|app, _, _, cx| {
+                                                app.change_volume(-0.1, cx)
+                                            }))
+                                            .child("−"),
+                                    )
+                                    .child(
+                                        div()
+                                            .w(px(34.0))
+                                            .font(theme::mono(400.0))
+                                            .text_size(px(7.5))
+                                            .text_color(theme::a(0xeffbf8, 0.5))
+                                            .child(format!(
+                                                "{}%",
+                                                (self.effective_volume() * 100.0).round() as i32
+                                            )),
+                                    )
+                                    .child(
+                                        div()
+                                            .id("video-vol-up")
+                                            .flex()
+                                            .items_center()
+                                            .justify_center()
+                                            .size(px(24.0))
+                                            .rounded(px(7.0))
+                                            .bg(theme::a(0xffffff, 0.06))
+                                            .border_1()
+                                            .border_color(theme::a(0xffffff, 0.1))
+                                            .cursor_pointer()
+                                            .text_size(px(10.0))
+                                            .text_color(theme::a(0xf2fffc, 0.72))
+                                            .on_click(cx.listener(|app, _, _, cx| {
+                                                app.change_volume(0.1, cx)
+                                            }))
+                                            .child("+"),
+                                    ),
+                            )
                             .child(
                                 div()
                                     .flex()
@@ -5163,7 +6064,34 @@ impl XMediaApp {
                                     .child(icons::icon(icons::EXPAND, 14.0, theme::a(0xeffbf8, 0.55))),
                             ),
                     );
-                stage = stage.child(controls);
+                if self.video_controls_visible || !self.video_playing {
+                    stage = stage.child(controls);
+                }
+                if !self.video_playing {
+                    stage = stage.child(
+                        div()
+                            .absolute()
+                            .inset_0()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .child(
+                                div()
+                                    .id("video-replay-btn")
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .size(px(64.0))
+                                    .rounded_full()
+                                    .bg(theme::a(0xf3fffc, 0.92))
+                                    .cursor_pointer()
+                                    .on_click(cx.listener(|app, _, _, cx| {
+                                        app.toggle_video_pause(cx)
+                                    }))
+                                    .child(icons::icon(icons::PLAY, 22.0, theme::c(0x071513))),
+                            ),
+                    );
+                }
             } else {
                 let path = item.path.clone();
                 stage = stage
@@ -5252,27 +6180,75 @@ impl XMediaApp {
                         app.viewer_drag_last = None;
                     }),
                 )
-                .child(
-                    div()
+                .child({
+                    let still = if let Some((path, turns, rotated)) = &self.viewer_rotated_path {
+                        if *turns == self.viewer_rotation
+                            && Some(path) == self.viewer_source.as_ref()
+                        {
+                            rotated.clone()
+                        } else {
+                            self.viewer_source
+                                .clone()
+                                .unwrap_or_else(|| item.path.clone())
+                        }
+                    } else {
+                        self.viewer_source
+                            .clone()
+                            .unwrap_or_else(|| item.path.clone())
+                    };
+                    let mut layer = div()
                         .absolute()
                         .left(px(left))
                         .top(px(top))
                         .w(px(display_w))
                         .h(px(display_h))
-                        .child(
-                            img(if let Some((path, turns, rotated)) = &self.viewer_rotated_path {
-                                if path == &item.path && *turns == self.viewer_rotation {
-                                    rotated.clone()
-                                } else {
-                                    item.path.clone()
-                                }
-                            } else {
-                                item.path.clone()
-                            })
-                            .size_full()
-                            .object_fit(ObjectFit::Contain),
-                        ),
-                )
+                        .child(img(still).absolute().inset_0().size_full().object_fit(ObjectFit::Contain));
+                    if item.live {
+                        if let Some(frame) = self.video_frame_image.as_ref() {
+                            layer = layer.child(
+                                img(frame.clone())
+                                    .absolute()
+                                    .inset_0()
+                                    .size_full()
+                                    .object_fit(ObjectFit::Contain),
+                            );
+                        }
+                    }
+                    layer
+                })
+                .when(item.live, |el| {
+                    el.child(
+                        div()
+                            .id("live-play-toggle")
+                            .absolute()
+                            .left(px(14.0))
+                            .bottom(px(14.0))
+                            .flex()
+                            .items_center()
+                            .gap(px(5.0))
+                            .h(px(28.0))
+                            .px(px(10.0))
+                            .rounded_full()
+                            .bg(theme::a(0x0b161c, 0.82))
+                            .border_1()
+                            .border_color(theme::a(0x7bffdf, 0.35))
+                            .cursor_pointer()
+                            .hover(|s| s.bg(theme::a(0x14303a, 0.92)))
+                            .on_click(cx.listener(|app, _, _, cx| app.toggle_live_playback(cx)))
+                            .child(icons::icon(icons::LIVE, 11.0, theme::c(0x9dffe9)))
+                            .child(
+                                div()
+                                    .font(theme::mono(400.0))
+                                    .text_size(px(8.5))
+                                    .text_color(theme::a(0xe9fff9, 0.86))
+                                    .child(if self.video_playback.is_some() && self.video_playing {
+                                        "实况播放中 · 点击停止"
+                                    } else {
+                                        "实况 · 点击 / Space 播放"
+                                    }),
+                            ),
+                    )
+                })
                 .child(
                     div()
                         .absolute()

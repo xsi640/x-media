@@ -11,3 +11,6 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png",
 lofty = "0.22"
 symphonia = { version = "0.5", features = ["all"] }
 cpal = "0.15"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_Graphics_Imaging", "Win32_System_Com", "Win32_Foundation"] }

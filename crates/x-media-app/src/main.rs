@@ -29,7 +29,11 @@ fn main() {
         .find(|arg| !arg.starts_with('-'))
         .map(PathBuf::from);
     let has_arg = arg_path.is_some();
+    let restore_session = stored.restore_session.unwrap_or(true);
     let initial = arg_path.or_else(|| {
+        if !restore_session {
+            return None;
+        }
         stored
             .last_folder
             .as_ref()

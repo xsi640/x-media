@@ -6332,6 +6332,7 @@ dependencies = [
  "image",
  "serde",
  "serde_json",
+ "windows 0.61.3",
  "x-media-core",
  "x-media-engine",
  "x-media-i18n",
@@ -6349,6 +6350,7 @@ dependencies = [
  "image",
  "lofty",
  "symphonia",
+ "windows 0.61.3",
  "x-media-core",
 ]
 
